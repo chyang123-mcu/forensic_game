@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>懂數據的商業偵探｜會計 × 數位與 AI 小遊戲</title>
+<title>銘傳會計顧問公司｜懂數據的商業偵探</title>
 <style>
   :root{
     --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76; --line:#e2ded5;
@@ -85,6 +85,17 @@
   .evi label.on{border-color:var(--accent);background:var(--accent-soft)}
   .score{font-size:1.1rem;font-weight:600}
 
+  /* Player & score */
+  .player{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:.95rem}
+  .player b{background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px}
+  .player .total{margin-left:auto;font-weight:700}
+  .modal{position:fixed;inset:0;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal .box{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%}
+  .modal input,.inp{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0 12px}
+  .bigcode{font-size:1.6rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);padding:12px 16px;border-radius:10px;text-align:center;margin:10px 0}
+  .tf{display:flex;gap:6px;margin-top:6px}
+  .tf button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 14px;cursor:pointer}
+  .lockinfo{font-size:.82rem;color:var(--muted)}
   @media (max-width:760px){
     .bins,.grid2,.evi{grid-template-columns:1fr}
     main{padding:14px}
@@ -94,15 +105,24 @@
 </head>
 <body>
 <header>
-  <h1>懂數據的商業偵探</h1>
-  <p>2027 會計營隊｜會計 × 數位與 AI 互動小遊戲（所有公司、人名與數字皆為虛構）</p>
+  <h1>銘傳會計顧問公司｜懂數據的商業偵探</h1>
+  <p>2027 會計營隊｜你是銘傳會計顧問公司的新進顧問，請用數據與 AI 協助客戶找出問題（客戶公司、人名與數字皆為虛構）</p>
+  <div class="player">顧問：<b id="p-name">未登記</b><button class="btn secondary" id="p-change" style="padding:3px 10px;font-size:.85rem">更改</button><span class="total" id="p-total">目前總分 0 分</span></div>
 </header>
+<div class="modal hidden" id="p-modal"><div class="box">
+  <h3 style="margin-top:0">歡迎加入銘傳會計顧問公司！</h3>
+  <p style="margin:0 0 4px">請輸入姓名或隊名，成績會用這個名字排名。</p>
+  <input id="p-input" maxlength="20" placeholder="例如：第 3 組 小明">
+  <p class="lockinfo">計分規則：每一關<b>第一次</b>完成的成績才計分，重玩只算練習。</p>
+  <button class="btn" id="p-ok">開始任務</button>
+</div></div>
 
 <nav id="tabs">
   <button data-tab="g1" class="active">① AI 取代什麼？</button>
   <button data-tab="g2">② 抓出 AI 的錯</button>
   <button data-tab="g3">③ 鑑識會計：重複請款</button>
   <button data-tab="g4">④ 限時挑戰：找重複付款</button>
+  <button data-tab="g5">🏆 成績與排名</button>
 </nav>
 
 <main>
@@ -150,7 +170,7 @@
 <!-- ================= Game 2 ================= -->
 <section id="g2">
   <h2>② 會計人如何使用 AI：抓出 AI 讀財報的錯誤</h2>
-  <p class="lead">我們請 AI 閱讀「星河咖啡股份有限公司」（虛構）的簡易財報並寫摘要。AI 說得很有自信，但不一定都對。請點選你認為<b>有錯</b>的句子，再按「公布答案」。</p>
+  <p class="lead">客戶「星河咖啡股份有限公司」（虛構）想知道經營狀況，同事請 AI 閱讀的簡易財報並寫摘要。AI 說得很有自信，但不一定都對。請點選你認為<b>有錯</b>的句子，再按「公布答案」。</p>
 
   <div class="grid2">
     <div class="card">
@@ -213,13 +233,13 @@
 <!-- ================= Game 3 ================= -->
 <section id="g3">
   <h2>③ 鑑識會計實務：以虛構的重複請款為例</h2>
-  <p class="lead">「綠丘餐飲」（虛構）的內部稽核人員發現，某廠商的付款金額比去年多了不少。跟著三個步驟比對<b>發票、付款紀錄與交易對象</b>，找出需要進一步查證的異常。</p>
+  <p class="lead">銘傳會計顧問公司受客戶「綠丘餐飲」（虛構）委託協助查核：客戶的內部稽核人員發現，某廠商的付款金額比去年多了不少。跟著三個步驟比對<b>發票、付款紀錄與交易對象</b>，找出需要進一步查證的異常。</p>
 
   <div class="card">
     <div class="steps" id="g3-steps">
       <span class="on">步驟 1：發票 vs 付款</span>
       <span>步驟 2：交易對象主檔</span>
-      <span>步驟 3：異常 ≠ 舞弊</span>
+      <span>步驟 3：異常 ≠ 舞弊（計分）</span>
       <span>結論</span>
     </div>
     <div id="g3-body"></div>
@@ -233,7 +253,7 @@
 <!-- ================= Game 4 ================= -->
 <section id="g4">
   <h2>④ 限時挑戰：找出可能重複的付款</h2>
-  <p class="lead">以下是「藍灣文具」（虛構）本月 10 筆付款紀錄。請在時間內點選你認為<b>可能重複付款</b>的紀錄（點一下選取，再點一下取消），然後按「提交」。</p>
+  <p class="lead">新客戶「藍灣文具」（虛構）請銘傳會計顧問公司檢查本月 10 筆付款紀錄。請在時間內點選你認為<b>可能重複付款</b>的紀錄（點一下選取，再點一下取消），然後按「提交」。</p>
 
   <div class="card">
     <div class="row" style="justify-content:space-between">
@@ -263,9 +283,38 @@
   </div>
 </section>
 
-<p class="disclaimer">本教材所有公司、人名、發票號碼、帳號與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
+<!-- ================= Score ================= -->
+<section id="g5">
+  <h2>🏆 成績與排名</h2>
+  <p class="lead">四關都完成後送出成績，講師的排行榜就會出現你的名字。</p>
+  <div class="card">
+    <table id="s-table"></table>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="s-submit">送出成績</button>
+      <span id="s-msg"></span>
+    </div>
+    <div id="s-code" class="hidden">
+      <p style="margin:12px 0 0">請把下面的<b>成績碼</b>連同姓名交給講師：</p>
+      <div class="bigcode" id="s-codeval"></div>
+    </div>
+  </div>
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">計分規則</summary>
+    <ul>
+      <li>① AI 取代什麼：與建議答案一致，每張 5 分（滿分 60）。</li>
+      <li>② 抓出 AI 的錯：每句判斷正確 10 分（滿分 70）。</li>
+      <li>③ 鑑識會計：步驟 3 的判斷題每題 10 分（滿分 50）。</li>
+      <li>④ 限時挑戰：每找到一組重複 30 分、每標錯一筆扣 10 分；至少找到一組時，剩餘秒數 ÷ 5 為時間加分（最多 30）；證據題每選對一項 5 分、選錯扣 5 分（本關最低 0 分，滿分 125）。</li>
+      <li>總分滿分 305。同分時，<b>完成時間較短</b>者排名在前。</li>
+      <li>每一關只計第一次完成的成績。</li>
+    </ul>
+  </details>
+</section>
+
+<p class="disclaimer">「銘傳會計顧問公司」為營隊情境設定；其餘客戶公司、人名、發票號碼、帳號與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
 </main>
 
+<script src="config.js"></script>
 <script>
 /* ---------- Tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>{
@@ -279,6 +328,54 @@ document.querySelectorAll('#tabs button').forEach(b=>{
 });
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Player & score ---------- */
+const SKEY='detective-score-v1';
+const ENDPOINT=(window.DETECTIVE_CONFIG&&window.DETECTIVE_CONFIG.endpoint)||'';
+let S={name:'',start:0,g1:null,g2:null,g3:null,g4a:null,g4b:null,submitted:false,end:0};
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function g4score(){if(S.g4a===null)return null;return Math.max(0,S.g4a+(S.g4b||0))}
+function total(){return (S.g1||0)+(S.g2||0)+(S.g3||0)+(g4score()||0)}
+function allDone(){return S.g1!==null&&S.g2!==null&&S.g3!==null&&S.g4a!==null&&S.g4b!==null}
+function award(k,v){if(S[k]!==null||S.submitted)return false;S[k]=v;if(!S.start)S.start=Date.now();if(allDone()&&!S.end)S.end=Date.now();save();pRender();return true}
+function elapsed(){return Math.max(0,Math.round(((S.end||Date.now())-S.start)/1000))}
+function chk(str){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let h=7;for(const c of str)h=(h*37+c.codePointAt(0))%923521;let o='';for(let i=0;i<4;i++){o=A[h%31]+o;h=Math.floor(h/31)}return o}
+function scoreCode(){const p=[S.g1,S.g2,S.g3,g4score(),elapsed()].join('.');return p+'.'+chk(S.name.trim()+'|'+p)}
+function fmtSec(t){return `${Math.floor(t/60)} 分 ${t%60} 秒`}
+function pRender(){
+  $('#p-name').textContent=S.name||'未登記';
+  $('#p-total').textContent=`目前總分 ${total()} 分`;
+  const rows=[['① AI 取代什麼？',S.g1,60],['② 抓出 AI 的錯',S.g2,70],['③ 鑑識會計判斷題',S.g3,50],['④ 限時挑戰（含證據題）',S.g4b===null?null:g4score(),125]];
+  $('#s-table').innerHTML='<tr><th>關卡</th><th class="num">得分</th><th class="num">滿分</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]===null?'<span style="color:var(--muted)">尚未完成</span>':r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')+`<tr><td><b>總分</b></td><td class="num"><b>${total()}</b></td><td class="num">305</td></tr>`+(allDone()?`<tr><td>完成時間</td><td class="num">${fmtSec(elapsed())}</td><td></td></tr>`:'');
+  const btn=$('#s-submit');
+  btn.disabled=!allDone()||S.submitted;
+  btn.textContent=S.submitted?'已送出':'送出成績';
+  if(!allDone())$('#s-msg').textContent='完成四關後才能送出。';
+  else if(!S.submitted)$('#s-msg').textContent='';
+  if(S.submitted&&!$('#s-msg').textContent)$('#s-msg').textContent='成績已送出，感謝參與！';
+  if(S.submitted&&!ENDPOINT){$('#s-code').classList.remove('hidden');$('#s-codeval').textContent=scoreCode()}
+}
+function askName(){$('#p-input').value=S.name;$('#p-modal').classList.remove('hidden');setTimeout(()=>$('#p-input').focus(),50)}
+$('#p-ok').addEventListener('click',()=>{
+  const v=$('#p-input').value.trim();if(!v){$('#p-input').focus();return}
+  S.name=v;if(!S.start)S.start=Date.now();save();$('#p-modal').classList.add('hidden');pRender();
+});
+$('#p-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#p-ok').click()});
+$('#p-change').addEventListener('click',()=>{if(S.submitted){$('#s-msg').textContent='成績已送出，無法更改姓名。';return}askName()});
+$('#s-submit').addEventListener('click',async()=>{
+  if(!allDone()||S.submitted)return;
+  if(!ENDPOINT){S.submitted=true;save();pRender();return}
+  const btn=$('#s-submit');btn.disabled=true;$('#s-msg').textContent='送出中…';
+  const body=JSON.stringify({name:S.name.trim(),total:total(),g1:S.g1,g2:S.g2,g3:S.g3,g4:g4score(),sec:elapsed(),code:scoreCode()});
+  try{
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    S.submitted=true;save();$('#s-msg').textContent='✅ 成績已送出，請看講師的排行榜！';pRender();
+  }catch(e){
+    btn.disabled=false;$('#s-msg').textContent='送出失敗，請檢查網路後再試一次。';
+  }
+});
+if(!S.name)askName();
 
 /* ---------- Game 1 ---------- */
 const G1_TASKS=[
@@ -326,6 +423,7 @@ document.querySelectorAll('#g1 .choose').forEach(b=>{
     if(g1i>=G1_TASKS.length){
       document.querySelectorAll('#g1 .choose').forEach(x=>x.disabled=true);
       $('#g1-summary').classList.remove('hidden');
+      award('g1',g1ok*5);
     }
   });
 });
@@ -371,6 +469,7 @@ $('#g2-reveal').addEventListener('click',()=>{
   const caught=G2_CLAIMS.filter((c,i)=>c.wrong&&g2flag.has(i)).length;
   $('#g2-result').textContent=`抓到 ${caught} / ${nWrong} 個錯誤；${correct} / ${G2_CLAIMS.length} 句判斷正確`;
   $('#g2-after').classList.remove('hidden');
+  award('g2',correct*10);
 });
 $('#g2-reset').addEventListener('click',g2render);
 g2render();
@@ -411,7 +510,7 @@ const G3_STEPS=[
     </ul>
     <div class="note">這些都只是「紅旗」，還不能下結論。下一步，想想看有哪些合理的解釋？</div>`,
   ()=>`
-    <p><b>請判斷：</b>以下說法哪些是對的？點選你同意的說法。</p>
+    <p><b>請判斷：</b>以下說法是對還是不對？作答後會顯示說明（每題 10 分，只計第一次作答）。</p>
     <div id="g3-q"></div>
     <div id="g3-q-fb"></div>`,
   ()=>`
@@ -433,20 +532,31 @@ const G3_Q=[
   {t:'應先取得原始發票、驗收紀錄與廠商對帳單，再判斷是否重複付款。',ok:true,fb:'對。證據優先，結論在後。'},
   {t:'只要金額相同，就一定是重複付款。',ok:false,fb:'不對。例如每月固定的清潔費、租金，金額相同是正常的。'},
 ];
-let g3s=0;
+let g3s=0,g3ans={};
 function g3render(){
   $('#g3-body').innerHTML=G3_STEPS[g3s]();
   document.querySelectorAll('#g3-steps span').forEach((s,i)=>s.classList.toggle('on',i<=g3s));
   $('#g3-prev').disabled=g3s===0;
   $('#g3-next').disabled=g3s===G3_STEPS.length-1;
   if(g3s===2){
-    $('#g3-q').innerHTML=G3_Q.map((q,i)=>`<button class="choice" data-i="${i}">${esc(q.t)}</button>`).join('');
-    document.querySelectorAll('#g3-q .choice').forEach(b=>b.addEventListener('click',()=>{
-      const q=G3_Q[+b.dataset.i];
-      b.classList.remove('sel-ok','sel-bad');
-      b.classList.add(q.ok?'sel-ok':'sel-bad');
-      b.innerHTML=`${esc(q.t)}<br><small>${q.ok?'✅':'⚠️'} ${esc(q.fb)}</small>`;
-    }));
+    const drawQ=()=>{
+      $('#g3-q').innerHTML=G3_Q.map((q,i)=>{
+        const a=g3ans[i];
+        if(a===undefined)return `<div class="choice">${esc(q.t)}<div class="tf"><button data-i="${i}" data-v="1">⭕ 對</button><button data-i="${i}" data-v="0">❌ 不對</button></div></div>`;
+        const right=a===q.ok;
+        return `<div class="choice ${right?'sel-ok':'sel-bad'}">${esc(q.t)}<br><small>${right?'✅ 答對！':'⚠️ 答錯了。'}${esc(q.fb)}</small></div>`;
+      }).join('');
+      document.querySelectorAll('#g3-q .tf button').forEach(b=>b.addEventListener('click',()=>{
+        g3ans[+b.dataset.i]=b.dataset.v==='1';drawQ();
+        if(Object.keys(g3ans).length===G3_Q.length){
+          const n=G3_Q.filter((q,i)=>g3ans[i]===q.ok).length;
+          const got=award('g3',n*10);
+          $('#g3-q-fb').innerHTML=`<div class="note ok">答對 ${n} / ${G3_Q.length} 題${got?`，獲得 ${n*10} 分`:'（已計過分，本次為練習）'}。</div>`;
+        }
+      }));
+    };
+    drawQ();
+    if(Object.keys(g3ans).length===G3_Q.length)g3ans={};
   }
 }
 $('#g3-prev').addEventListener('click',()=>{if(g3s>0){g3s--;g3render()}});
@@ -468,7 +578,7 @@ const G4_ROWS=[
   {id:10,d:'6/27',v:'嘉禾辦公設備行',inv:'JH-11873',amt:21600,acc:'5590',m:'碎紙機',dup:false,why:'與 #4 金額相同，但廠商、帳號、品項都不同，只是金額巧合。'},
 ];
 const G4_TIME=150;
-let g4pick=new Set(),g4left=G4_TIME,g4timer=null,g4state='idle';
+let g4eviDone=false,g4pick=new Set(),g4left=G4_TIME,g4timer=null,g4state='idle';
 function fmt(n){return n.toLocaleString('zh-TW')}
 function g4draw(reveal=false){
   $('#g4-table tbody').innerHTML=G4_ROWS.map(r=>{
@@ -515,6 +625,10 @@ function g4finish(timeout){
   const found=dupRows.filter(r=>g4pick.has(r.id)||g4pick.has(r.pair)).length;
   const dupIds=new Set(dupRows.flatMap(r=>[r.id,r.pair]));
   const falsePos=[...g4pick].filter(id=>!dupIds.has(id));
+  const timeBonus=found>0?Math.min(30,Math.floor(Math.max(0,g4left)/5)):0;
+  const pts=found*30-falsePos.length*10+timeBonus;
+  const got=award('g4a',pts);
+  g4eviDone=false;
   const explain=G4_ROWS.filter(r=>r.why).map(r=>{
     const tag=r.dup?'<span class="pill" style="background:var(--bad-soft);color:var(--bad)">可能重複</span>':'<span class="pill" style="background:var(--ok-soft);color:var(--ok)">看似可疑，但有合理解釋</span>';
     return `<li style="margin-bottom:6px">${tag} <b>#${r.id}</b>${r.pair?` vs #${r.pair}`:''}：${esc(r.why)}</li>`;
@@ -522,6 +636,7 @@ function g4finish(timeout){
   $('#g4-result').innerHTML=`
     <h3 style="margin-top:0">${timeout?'⏰ 時間到！':'📋 結果'}</h3>
     <p class="score">找到 ${found} / ${dupRows.length} 組可能重複付款${falsePos.length?`；另外標記了 ${falsePos.length} 筆看似可疑的紀錄`:''}</p>
+    <p>${got?`本關得分：找到重複 ${found*30} 分${falsePos.length?`、標錯 −${falsePos.length*10} 分`:''}、時間加分 ${timeBonus} 分，小計 ${pts} 分（證據題另計）。`:'<span class="lockinfo">本關已計過分，這次是練習。</span>'}</p>
     <p style="color:var(--muted)">表格中紅色列為建議標記的「可能重複」；☑ 是你的選擇。</p>
     <ul style="padding-left:18px">${explain}</ul>
     <div class="note"><b>注意：</b>即使是紅色的兩組，也只是「需要進一步查證的異常」。可能是系統重複匯入、經辦人疏失、廠商重複請款，也可能真的是舞弊。<b>異常不一定代表舞弊。</b></div>`;
@@ -551,15 +666,19 @@ $('#g4-evi-check').addEventListener('click',()=>{
   const items=[...document.querySelectorAll('#g4-evi label')].map(l=>({i:+l.dataset.i,on:l.querySelector('input').checked}));
   const hit=items.filter(x=>x.on&&G4_EVI[x.i].k).length;
   const total=G4_EVI.filter(e=>e.k).length;
+  const wrong=items.filter(x=>x.on&&!G4_EVI[x.i].k).length;
+  let gotMsg='';
+  if(!g4eviDone){g4eviDone=true;const p=hit*5-wrong*5;if(award('g4b',p))gotMsg=` 證據題得分 ${p} 分，到「🏆 成績與排名」送出成績吧！`}
   const notes=items.filter(x=>x.on&&!G4_EVI[x.i].k).map(x=>`<li>⚠️ ${esc(G4_EVI[x.i].t)}：${esc(G4_EVI[x.i].why)}</li>`).join('');
   $('#g4-evi-out').innerHTML=`
-    <p class="score">你選到 ${hit} / ${total} 項建議證據。</p>
+    <p class="score">你選到 ${hit} / ${total} 項建議證據。${gotMsg}</p>
     ${notes?`<ul>${notes}</ul>`:''}
     <div class="note ok">講師建議：前 7 項都有幫助。<b>原始憑證、驗收紀錄、廠商對帳單與銀行回單</b>能確認「是否真的重複付款」；<b>簽核紀錄、主檔變更紀錄與訪談</b>則有助於判斷是「疏失」還是「故意」。</div>
     <p><b>小組討論（1 分鐘）：</b>如果你是這家公司的會計主管，你會先調哪一份證據？為什麼？又可以加上哪一項內部控制，避免同樣的情況再發生？</p>`;
   $('#g4-evi-out').classList.remove('hidden');
 });
 g4draw();
+pRender();
 </script>
 </body>
 </html>

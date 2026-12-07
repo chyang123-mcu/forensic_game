@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排行榜｜銘傳會計顧問公司</title>
+<style>
+  :root{--bg:#f6f4ef;--ink:#1f2933;--muted:#5f6b76;--line:#e2ded5;--accent:#1d4e89;--soft:#e6eef8;--gold:#c9a227;--silver:#8a96a3;--bronze:#b0703c}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--accent);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  header h1{margin:0;font-size:1.5rem;flex:1}
+  main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .btn{border:none;background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:.95rem}
+  .btn.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  header .btn{background:#fff;color:var(--accent)}
+  .podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;margin:8px 0 4px}
+  .pod{text-align:center;border-radius:12px 12px 0 0;color:#fff;padding:14px 8px;transition:filter .4s}
+  .pod .rank{font-size:2rem;font-weight:800}
+  .pod .nm{font-size:1.25rem;font-weight:700;word-break:break-all}
+  .pod .sc{font-size:1rem;opacity:.92}
+  .p1{background:var(--gold);min-height:210px}.p2{background:var(--silver);min-height:170px}.p3{background:var(--bronze);min-height:140px}
+  .veil .pod .nm,.veil .pod .sc,.veil tbody{filter:blur(9px)}
+  table{width:100%;border-collapse:collapse;font-size:1rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.top td{background:#fbf6e3;font-weight:600}
+  #qr{display:flex;justify-content:center;padding:8px;background:#fff}
+  #qr svg{width:240px;height:240px}
+  .url{font-size:.8rem;word-break:break-all;color:var(--muted);text-align:center}
+  input{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 10px}
+  .muted{color:var(--muted);font-size:.88rem}
+  .del{border:none;background:none;color:#b42318;cursor:pointer}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 銘傳會計顧問公司｜商業偵探排行榜</h1>
+  <button class="btn" id="veil">揭曉前三名</button>
+</header>
+<main>
+  <div>
+    <div class="card veil" id="board">
+      <div class="podium">
+        <div class="pod p2"><div class="rank">2</div><div class="nm" id="n2">—</div><div class="sc" id="s2"></div></div>
+        <div class="pod p1"><div class="rank">1</div><div class="nm" id="n1">—</div><div class="sc" id="s1"></div></div>
+        <div class="pod p3"><div class="rank">3</div><div class="nm" id="n3">—</div><div class="sc" id="s3"></div></div>
+      </div>
+      <p class="muted" id="status">載入中…</p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>名次</th><th>姓名／隊名</th><th class="num">①</th><th class="num">②</th><th class="num">③</th><th class="num">④</th><th class="num">總分</th><th class="num">完成時間</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted">排名規則：總分高者在前；同分時完成時間較短者在前。同一名字只計第一次送出的成績。</p>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h3 style="margin:0 0 6px">📱 掃描加入遊戲</h3>
+      <div id="qr"></div>
+      <p class="url" id="url"></p>
+    </div>
+    <div class="card" id="manual">
+      <h3 style="margin:0 0 6px">手動輸入成績碼</h3>
+      <p class="muted" style="margin-top:0">未設定線上排行榜時，學員送出後會看到成績碼，在這裡輸入即可。資料只存在這台電腦的瀏覽器。</p>
+      <label>姓名／隊名<input id="m-name" maxlength="20"></label>
+      <label>成績碼<input id="m-code" placeholder="例如 45.60.40.95.612.K3F9"></label>
+      <button class="btn" id="m-add">加入排行榜</button>
+      <p id="m-msg" class="muted"></p>
+      <button class="btn secondary" id="m-clear" style="margin-top:6px">清除全部手動成績</button>
+    </div>
+  </aside>
+</main>
+<script src="config.js"></script>
+<script src="vendor/qrcode-generator.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.DETECTIVE_CONFIG||{};
+const ENDPOINT=CFG.endpoint||'';
+const MKEY='detective-manual-v1';
+function chk(str){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let h=7;for(const c of str)h=(h*37+c.codePointAt(0))%923521;let o='';for(let i=0;i<4;i++){o=A[h%31]+o;h=Math.floor(h/31)}return o}
+function fmtSec(t){t=+t||0;return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+
+// QR
+const playUrl=CFG.playUrl||new URL('index.html',location.href).href;
+$('#url').textContent=playUrl;
+try{const q=qrcode(0,'M');q.addData(playUrl);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}
+catch(e){$('#qr').textContent='QR Code 載入失敗，請直接分享上方網址。'}
+
+// Manual entries
+function loadM(){try{return JSON.parse(localStorage.getItem(MKEY)||'[]')}catch(e){return []}}
+function saveM(a){try{localStorage.setItem(MKEY,JSON.stringify(a))}catch(e){}}
+$('#m-add').addEventListener('click',()=>{
+  const name=$('#m-name').value.trim(),code=$('#m-code').value.trim().toUpperCase();
+  const p=code.split('.').map((x,i)=>i<5?x.replace(/O/g,'0'):x);
+  if(!name||p.length!==6){$('#m-msg').textContent='請輸入姓名與完整的成績碼（6 段，用「.」分隔）。';return}
+  if(chk(name+'|'+p.slice(0,5).join('.'))!==p[5]){$('#m-msg').textContent='成績碼與姓名不符，請確認姓名是否與學員輸入的完全相同。';return}
+  const n=p.slice(0,5).map(Number);
+  const a=loadM();
+  if(a.some(r=>r.name===name)){$('#m-msg').textContent='這個名字已經登記過了。';return}
+  a.push({name,g1:n[0],g2:n[1],g3:n[2],g4:n[3],sec:n[4],total:n[0]+n[1]+n[2]+n[3],t:Date.now(),manual:true});
+  saveM(a);$('#m-name').value='';$('#m-code').value='';$('#m-msg').textContent=`已加入：${name}`;refresh();
+});
+$('#m-clear').addEventListener('click',()=>{
+  const b=$('#m-clear');
+  if(b.dataset.armed){saveM([]);b.textContent='清除全部手動成績';delete b.dataset.armed;refresh()}
+  else{b.dataset.armed='1';b.textContent='再按一次確認清除';setTimeout(()=>{delete b.dataset.armed;b.textContent='清除全部手動成績'},3000)}
+});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('.del');if(!d)return;
+  saveM(loadM().filter(r=>r.name!==d.dataset.n));refresh();
+});
+
+// Veil
+$('#veil').addEventListener('click',()=>{
+  const v=$('#board').classList.toggle('veil');
+  $('#veil').textContent=v?'揭曉前三名':'隱藏成績';
+});
+
+let remote=[],remoteErr='';
+async function fetchRemote(){
+  if(!ENDPOINT)return;
+  try{
+    const r=await fetch(ENDPOINT,{cache:'no-store'});
+    const d=await r.json();
+    remote=(Array.isArray(d)?d:[]).map(x=>({name:String(x.name||'').trim(),g1:+x.g1,g2:+x.g2,g3:+x.g3,g4:+x.g4,sec:+x.sec,total:+x.total,t:new Date(x.time).getTime()||0,code:String(x.code||'')}))
+      .filter(x=>x.name&&chk(x.name+'|'+[x.g1,x.g2,x.g3,x.g4,x.sec].join('.'))===String(x.code).split('.')[5]);
+    remoteErr='';
+  }catch(e){remoteErr='無法連線到線上成績表，稍後自動重試。'}
+}
+function refresh(){
+  const seen=new Set(),all=[];
+  for(const r of [...remote].sort((a,b)=>a.t-b.t).concat(loadM())){if(seen.has(r.name))continue;seen.add(r.name);all.push(r)}
+  all.sort((a,b)=>b.total-a.total||a.sec-b.sec);
+  for(let i=1;i<=3;i++){const r=all[i-1];$('#n'+i).textContent=r?r.name:'—';$('#s'+i).textContent=r?`${r.total} 分・${fmtSec(r.sec)}`:''}
+  $('#rows').innerHTML=all.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="num">${r.g1}</td><td class="num">${r.g2}</td><td class="num">${r.g3}</td><td class="num">${r.g4}</td><td class="num"><b>${r.total}</b></td><td class="num">${fmtSec(r.sec)}</td><td>${r.manual?`<button class="del" data-n="${esc(r.name)}" title="刪除">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">還沒有人送出成績</td></tr>';
+  $('#status').textContent=(ENDPOINT?'線上模式：每 5 秒自動更新。':'不連線模式：請用右側輸入成績碼。')+` 目前 ${all.length} 人。`+(remoteErr?' '+remoteErr:'');
+}
+async function loop(){await fetchRemote();refresh()}
+loop();
+if(ENDPOINT)setInterval(loop,5000);
+}
+</script>
+</body>
+</html>
