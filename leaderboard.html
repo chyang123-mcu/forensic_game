@@ -51,11 +51,11 @@
       <p class="muted" id="status">載入中…</p>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>名次</th><th>姓名／隊名</th><th class="num">①</th><th class="num">②</th><th class="num">③</th><th class="num">④</th><th class="num">總分</th><th class="num">完成時間</th><th></th></tr></thead>
+          <thead><tr><th>名次</th><th>姓名／隊名</th><th class="num">分數（滿分 100）</th><th class="num">挑戰用時</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <p class="muted">排名規則：總分高者在前；同分時完成時間較短者在前。同一名字只計第一次送出的成績。</p>
+      <p class="muted">排名依任務④限時挑戰成績（滿分 100）；同分時挑戰用時較短者在前。同一名字只計第一次送出的成績。</p>
     </div>
   </div>
   <aside>
@@ -68,7 +68,7 @@
       <h3 style="margin:0 0 6px">手動輸入成績碼</h3>
       <p class="muted" style="margin-top:0">未設定線上排行榜時，學員送出後會看到成績碼，在這裡輸入即可。資料只存在這台電腦的瀏覽器。</p>
       <label>姓名／隊名<input id="m-name" maxlength="20"></label>
-      <label>成績碼<input id="m-code" placeholder="例如 45.60.40.95.612.K3F9"></label>
+      <label>成績碼<input id="m-code" placeholder="例如 85.92.K3F9"></label>
       <button class="btn" id="m-add">加入排行榜</button>
       <p id="m-msg" class="muted"></p>
       <button class="btn secondary" id="m-clear" style="margin-top:6px">清除全部手動成績</button>
@@ -98,13 +98,13 @@ function loadM(){try{return JSON.parse(localStorage.getItem(MKEY)||'[]')}catch(e
 function saveM(a){try{localStorage.setItem(MKEY,JSON.stringify(a))}catch(e){}}
 $('#m-add').addEventListener('click',()=>{
   const name=$('#m-name').value.trim(),code=$('#m-code').value.trim().toUpperCase();
-  const p=code.split('.').map((x,i)=>i<5?x.replace(/O/g,'0'):x);
-  if(!name||p.length!==6){$('#m-msg').textContent='請輸入姓名與完整的成績碼（6 段，用「.」分隔）。';return}
-  if(chk(name+'|'+p.slice(0,5).join('.'))!==p[5]){$('#m-msg').textContent='成績碼與姓名不符，請確認姓名是否與學員輸入的完全相同。';return}
-  const n=p.slice(0,5).map(Number);
+  const p=code.split('.').map((x,i)=>i<2?x.replace(/O/g,'0'):x);
+  if(!name||p.length!==3){$('#m-msg').textContent='請輸入姓名與完整的成績碼（3 段，用「.」分隔）。';return}
+  if(chk(name+'|'+p.slice(0,2).join('.'))!==p[2]){$('#m-msg').textContent='成績碼與姓名不符，請確認姓名是否與學員輸入的完全相同。';return}
+  const n=p.slice(0,2).map(Number);
   const a=loadM();
   if(a.some(r=>r.name===name)){$('#m-msg').textContent='這個名字已經登記過了。';return}
-  a.push({name,g1:n[0],g2:n[1],g3:n[2],g4:n[3],sec:n[4],total:n[0]+n[1]+n[2]+n[3],t:Date.now(),manual:true});
+  a.push({name,total:n[0],sec:n[1],t:Date.now(),manual:true});
   saveM(a);$('#m-name').value='';$('#m-code').value='';$('#m-msg').textContent=`已加入：${name}`;refresh();
 });
 $('#m-clear').addEventListener('click',()=>{
@@ -129,8 +129,8 @@ async function fetchRemote(){
   try{
     const r=await fetch(ENDPOINT,{cache:'no-store'});
     const d=await r.json();
-    remote=(Array.isArray(d)?d:[]).map(x=>({name:String(x.name||'').trim(),g1:+x.g1,g2:+x.g2,g3:+x.g3,g4:+x.g4,sec:+x.sec,total:+x.total,t:new Date(x.time).getTime()||0,code:String(x.code||'')}))
-      .filter(x=>x.name&&chk(x.name+'|'+[x.g1,x.g2,x.g3,x.g4,x.sec].join('.'))===String(x.code).split('.')[5]);
+    remote=(Array.isArray(d)?d:[]).map(x=>({name:String(x.name||'').trim(),sec:+x.sec,total:+x.total,t:new Date(x.time).getTime()||0,code:String(x.code||'')}))
+      .filter(x=>x.name&&chk(x.name+'|'+[x.total,x.sec].join('.'))===String(x.code).split('.')[2]);
     remoteErr='';
   }catch(e){remoteErr='無法連線到線上成績表，稍後自動重試。'}
 }
@@ -139,7 +139,7 @@ function refresh(){
   for(const r of [...remote].sort((a,b)=>a.t-b.t).concat(loadM())){if(seen.has(r.name))continue;seen.add(r.name);all.push(r)}
   all.sort((a,b)=>b.total-a.total||a.sec-b.sec);
   for(let i=1;i<=3;i++){const r=all[i-1];$('#n'+i).textContent=r?r.name:'—';$('#s'+i).textContent=r?`${r.total} 分・${fmtSec(r.sec)}`:''}
-  $('#rows').innerHTML=all.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="num">${r.g1}</td><td class="num">${r.g2}</td><td class="num">${r.g3}</td><td class="num">${r.g4}</td><td class="num"><b>${r.total}</b></td><td class="num">${fmtSec(r.sec)}</td><td>${r.manual?`<button class="del" data-n="${esc(r.name)}" title="刪除">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">還沒有人送出成績</td></tr>';
+  $('#rows').innerHTML=all.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="num"><b>${r.total}</b></td><td class="num">${fmtSec(r.sec)}</td><td>${r.manual?`<button class="del" data-n="${esc(r.name)}" title="刪除">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">還沒有人送出成績</td></tr>';
   $('#status').textContent=(ENDPOINT?'線上模式：每 5 秒自動更新。':'不連線模式：請用右側輸入成績碼。')+` 目前 ${all.length} 人。`+(remoteErr?' '+remoteErr:'');
 }
 async function loop(){await fetchRemote();refresh()}
