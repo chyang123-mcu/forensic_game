@@ -315,7 +315,7 @@
 <p class="disclaimer">「銘傳會計顧問公司」為營隊情境設定；其餘客戶公司、人名、發票號碼、帳號與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
 </main>
 
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script>
 /* ---------- Tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>{
@@ -333,8 +333,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- Player & score ---------- */
 const SKEY='detective-score-v2';
 const ENDPOINT=(window.DETECTIVE_CONFIG&&window.DETECTIVE_CONFIG.endpoint)||'';
-let S={name:'',g4a:null,g4b:null,g4sec:0,submitted:false};
+let S={name:'',g4a:null,g4b:null,g4sec:0,submitted:false,sentTo:''};
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+if(S.submitted&&ENDPOINT&&S.sentTo!==ENDPOINT)S.submitted=false; // 先前以不連線模式送出，改為線上時允許再送一次
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 function g4score(){if(S.g4a===null)return null;return Math.max(0,S.g4a+(S.g4b||0))}
 function total(){return Math.min(100,g4score()||0)}
@@ -367,12 +368,12 @@ $('#p-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#p-ok').click
 $('#p-change').addEventListener('click',()=>{if(S.submitted){$('#s-msg').textContent='成績已送出，無法更改姓名。';return}askName()});
 $('#s-submit').addEventListener('click',async()=>{
   if(!allDone()||S.submitted)return;
-  if(!ENDPOINT){S.submitted=true;save();pRender();return}
+  if(!ENDPOINT){S.submitted=true;S.sentTo='offline';save();pRender();return}
   const btn=$('#s-submit');btn.disabled=true;$('#s-msg').textContent='送出中…';
   const body=JSON.stringify({name:S.name.trim(),total:total(),sec:elapsed(),code:scoreCode()});
   try{
     await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-    S.submitted=true;save();$('#s-msg').textContent='✅ 成績已送出，請看講師的排行榜！';pRender();
+    S.submitted=true;S.sentTo=ENDPOINT;save();$('#s-msg').textContent='✅ 成績已送出，請看講師的排行榜！';pRender();
   }catch(e){
     btn.disabled=false;$('#s-msg').textContent='送出失敗，請檢查網路後再試一次。';
   }
