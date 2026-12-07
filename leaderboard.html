@@ -143,9 +143,9 @@ function refresh(){
   $('#rows').innerHTML=all.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="num"><b>${r.total}</b></td><td class="num">${fmtSec(r.sec)}</td><td>${r.manual?`<button class="del" data-n="${esc(r.name)}" title="刪除">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">還沒有人送出成績</td></tr>';
   $('#status').textContent=(ENDPOINT?'線上模式：每 5 秒自動更新。':'不連線模式：請用右側輸入成績碼。')+` 目前 ${all.length} 人。`+(remoteErr?' '+remoteErr:'');
 }
-async function loop(){await fetchRemote();refresh()}
+async function loop(){await fetchRemote();refresh();if(ENDPOINT)setTimeout(loop,5000)}
+if(ENDPOINT)$('#status').textContent='連線到線上成績表中（第一次可能需要 10–20 秒）…';
 loop();
-if(ENDPOINT)setInterval(loop,5000);
 }
 </script>
 </body>
