@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>懂數據的商業偵探｜會計 × 數位與 AI 小遊戲</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76; --line:#e2ded5;
+    --accent:#1d4e89; --accent-soft:#e6eef8; --ok:#1f7a4d; --ok-soft:#e3f3ea;
+    --warn:#b45309; --warn-soft:#fdf0dc; --bad:#b42318; --bad-soft:#fde8e6;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:var(--accent);color:#fff;padding:20px 24px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.95rem;color:var(--ink)}
+  nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:1080px;margin:0 auto;padding:24px}
+  section{display:none}
+  section.active{display:block}
+  h2{margin:0 0 4px;font-size:1.35rem}
+  .lead{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+  .btn{border:none;background:var(--accent);color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:.95rem}
+  .btn.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .note.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .note.info{border-color:var(--accent);background:var(--accent-soft)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  th{background:#faf9f6;font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .hidden{display:none !important}
+  .disclaimer{font-size:.82rem;color:var(--muted);text-align:center;margin:24px 0 8px}
+
+  /* Game 1 */
+  .task-current{font-size:1.15rem;font-weight:600;padding:18px;text-align:center;background:var(--accent-soft);border-radius:10px;margin-bottom:12px}
+  .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .bin{border:2px dashed var(--line);border-radius:10px;padding:10px;min-height:120px;background:#fff}
+  .bin h4{margin:0 0 6px;font-size:.95rem}
+  .bin button.choose{width:100%;margin-bottom:8px}
+  .chip{display:block;font-size:.85rem;padding:4px 8px;margin:4px 0;border-radius:6px;background:#f1efe9}
+  .chip.right{background:var(--ok-soft)}
+  .chip.wrong{background:var(--warn-soft)}
+
+  /* Game 2 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .claim{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;background:#fff;transition:background .15s}
+  .claim:hover{background:#faf9f6}
+  .claim.flagged{border-color:var(--warn);background:var(--warn-soft)}
+  .claim.reveal-wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .claim.reveal-right{border-color:var(--ok);background:var(--ok-soft)}
+  .claim .why{font-size:.85rem;color:var(--ink);margin-top:6px;display:none}
+  .claim.revealed .why{display:block}
+  pre.prompt{white-space:pre-wrap;background:#1f2933;color:#e9eef3;padding:12px;border-radius:8px;font-size:.85rem}
+
+  /* Game 3 */
+  .steps{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .steps span{padding:4px 10px;border-radius:999px;background:#eee;font-size:.85rem}
+  .steps span.on{background:var(--accent);color:#fff}
+  tr.hl td{background:var(--warn-soft)}
+  tr.hl2 td{background:var(--bad-soft)}
+  .choice{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:.95rem}
+  .choice.sel-ok{border-color:var(--ok);background:var(--ok-soft)}
+  .choice.sel-bad{border-color:var(--warn);background:var(--warn-soft)}
+
+  /* Game 4 */
+  .timer{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .timer.low{color:var(--bad)}
+  tr.pick td{background:var(--accent-soft)}
+  tr.sel{cursor:pointer}
+  tr.sel:hover td{background:#faf9f6}
+  tr.pick:hover td{background:var(--accent-soft)}
+  tr.res-dup td{background:var(--bad-soft)}
+  tr.res-ok td{background:var(--ok-soft)}
+  .evi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .evi label{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+  .evi label.on{border-color:var(--accent);background:var(--accent-soft)}
+  .score{font-size:1.1rem;font-weight:600}
+
+  @media (max-width:760px){
+    .bins,.grid2,.evi{grid-template-columns:1fr}
+    main{padding:14px}
+    table{font-size:.82rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>懂數據的商業偵探</h1>
+  <p>2027 會計營隊｜會計 × 數位與 AI 互動小遊戲（所有公司、人名與數字皆為虛構）</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="g1" class="active">① AI 取代什麼？</button>
+  <button data-tab="g2">② 抓出 AI 的錯</button>
+  <button data-tab="g3">③ 鑑識會計：重複請款</button>
+  <button data-tab="g4">④ 限時挑戰：找重複付款</button>
+</nav>
+
+<main>
+
+<!-- ================= Game 1 ================= -->
+<section id="g1" class="active">
+  <h2>① AI 會取代哪些會計工作？</h2>
+  <p class="lead">把每一張工作卡分到你認為最適合的類別，看看你的判斷和建議答案是否一致。沒有絕對的標準答案，重點是說出理由。</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="pill" id="g1-progress">第 1 / 12 張</span>
+      <span class="pill" id="g1-score">一致：0</span>
+    </div>
+    <div class="task-current" id="g1-task"></div>
+    <div class="bins">
+      <div class="bin" data-bin="auto">
+        <button class="btn choose" data-bin="auto">🤖 AI 可大量自動化</button>
+        <div class="list"></div>
+      </div>
+      <div class="bin" data-bin="collab">
+        <button class="btn choose" data-bin="collab">🤝 人機協作</button>
+        <div class="list"></div>
+      </div>
+      <div class="bin" data-bin="human">
+        <button class="btn choose" data-bin="human">🧑‍💼 仍需人的專業判斷</button>
+        <div class="list"></div>
+      </div>
+    </div>
+    <div id="g1-feedback" class="note info hidden"></div>
+  </div>
+
+  <div id="g1-summary" class="card hidden">
+    <h3 style="margin-top:0">小結：AI 改變的是「工作方式」，不是「責任歸屬」</h3>
+    <ul>
+      <li><b>AI 擅長：</b>規則明確、大量重複、資料結構化的工作，例如資料輸入、比對、分類、初稿撰寫。</li>
+      <li><b>人機協作：</b>AI 先篩選或起草，人負責確認、修正與決定，例如異常偵測、財報分析初稿。</li>
+      <li><b>仍需人：</b>需要專業判斷、職業懷疑、溝通協商、倫理與法律責任的工作。簽名負責的永遠是人。</li>
+    </ul>
+    <p><b>討論：</b>哪一張卡你和建議答案不同？你的理由是什麼？</p>
+    <button class="btn secondary" id="g1-restart">重新開始</button>
+  </div>
+</section>
+
+<!-- ================= Game 2 ================= -->
+<section id="g2">
+  <h2>② 會計人如何使用 AI：抓出 AI 讀財報的錯誤</h2>
+  <p class="lead">我們請 AI 閱讀「星河咖啡股份有限公司」（虛構）的簡易財報並寫摘要。AI 說得很有自信，但不一定都對。請點選你認為<b>有錯</b>的句子，再按「公布答案」。</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">星河咖啡｜簡易綜合損益表</h3>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:.85rem">單位：新台幣千元</p>
+      <table>
+        <tr><th>項目</th><th class="num">2026 年</th><th class="num">2025 年</th></tr>
+        <tr><td>營業收入</td><td class="num">120,000</td><td class="num">100,000</td></tr>
+        <tr><td>營業成本</td><td class="num">(78,000)</td><td class="num">(60,000)</td></tr>
+        <tr><td><b>營業毛利</b></td><td class="num"><b>42,000</b></td><td class="num"><b>40,000</b></td></tr>
+        <tr><td>營業費用</td><td class="num">(30,000)</td><td class="num">(28,000)</td></tr>
+        <tr><td><b>營業利益</b></td><td class="num"><b>12,000</b></td><td class="num"><b>12,000</b></td></tr>
+        <tr><td>所得稅費用</td><td class="num">(2,400)</td><td class="num">(2,400)</td></tr>
+        <tr><td><b>本期淨利</b></td><td class="num"><b>9,600</b></td><td class="num"><b>9,600</b></td></tr>
+      </table>
+      <h4 style="margin:14px 0 4px">資產負債表摘要（期末）</h4>
+      <table>
+        <tr><th>項目</th><th class="num">2026 年</th><th class="num">2025 年</th></tr>
+        <tr><td>存貨</td><td class="num">15,000</td><td class="num">9,000</td></tr>
+        <tr><td>應收帳款</td><td class="num">8,000</td><td class="num">8,500</td></tr>
+        <tr><td>流動資產合計</td><td class="num">40,000</td><td class="num">36,000</td></tr>
+        <tr><td>流動負債合計</td><td class="num">25,000</td><td class="num">20,000</td></tr>
+      </table>
+      <p style="font-size:.82rem;color:var(--muted);margin:8px 0 0">附註：財報中未揭露門市數量或客戶滿意度資訊。</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">🤖 AI 產生的財報摘要</h3>
+      <div id="g2-claims"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="g2-reveal">公布答案</button>
+        <button class="btn secondary" id="g2-reset">重來</button>
+        <span id="g2-result" class="score"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="g2-after" class="card hidden">
+    <h3 style="margin-top:0">AI 常見的四種錯誤</h3>
+    <ol>
+      <li><b>計算錯誤：</b>比率、成長率算錯，或分子分母顛倒。</li>
+      <li><b>單位誤讀：</b>千元、萬元、百萬元混淆。</li>
+      <li><b>捏造資訊（幻覺）：</b>寫出財報上根本沒有的數字或事實。</li>
+      <li><b>過度推論：</b>把「可能原因」說成「確定原因」。</li>
+    </ol>
+    <div class="note ok"><b>會計人的角色：</b>讓 AI 當「助理」做初稿，但每個數字都要回到原始資料驗算，並由人做最後判斷。</div>
+  </div>
+
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">🎤 講師現場示範：提示詞範例</summary>
+    <p>可將上方財報貼給任一 AI 工具，現場示範以下提示詞，再請學員檢查 AI 的回答：</p>
+    <pre class="prompt">1. 請閱讀以下財報，用 5 句話摘要這家公司的經營狀況。
+2. 請計算 2025 與 2026 年的毛利率、流動比率，並列出計算過程。
+3. 請指出這份財報中最值得注意的 3 個風險訊號，並說明你的依據來自哪一個數字。
+4. 若你不確定某項資訊，請直接說「財報未揭露」，不要推測。</pre>
+    <p style="font-size:.9rem;color:var(--muted)">示範重點：比較第 1 題（容易出現幻覺與過度推論）和第 3、4 題（要求列出依據、承認不確定）的品質差異，說明「好的提問」與「人工驗算」同樣重要。</p>
+  </details>
+</section>
+
+<!-- ================= Game 3 ================= -->
+<section id="g3">
+  <h2>③ 鑑識會計實務：以虛構的重複請款為例</h2>
+  <p class="lead">「綠丘餐飲」（虛構）的內部稽核人員發現，某廠商的付款金額比去年多了不少。跟著三個步驟比對<b>發票、付款紀錄與交易對象</b>，找出需要進一步查證的異常。</p>
+
+  <div class="card">
+    <div class="steps" id="g3-steps">
+      <span class="on">步驟 1：發票 vs 付款</span>
+      <span>步驟 2：交易對象主檔</span>
+      <span>步驟 3：異常 ≠ 舞弊</span>
+      <span>結論</span>
+    </div>
+    <div id="g3-body"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn secondary" id="g3-prev">上一步</button>
+      <button class="btn" id="g3-next">下一步</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Game 4 ================= -->
+<section id="g4">
+  <h2>④ 限時挑戰：找出可能重複的付款</h2>
+  <p class="lead">以下是「藍灣文具」（虛構）本月 10 筆付款紀錄。請在時間內點選你認為<b>可能重複付款</b>的紀錄（點一下選取，再點一下取消），然後按「提交」。</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="btn" id="g4-start">開始挑戰（150 秒）</button>
+        <button class="btn secondary hidden" id="g4-submit">提交答案</button>
+      </div>
+      <div class="timer" id="g4-timer">2:30</div>
+    </div>
+    <p style="font-size:.88rem;color:var(--muted);margin:8px 0">提示：比對「廠商、發票號碼、金額、日期、銀行帳號」，注意看起來不一樣、其實可能是同一筆的情況。</p>
+    <div style="overflow-x:auto">
+      <table id="g4-table">
+        <thead><tr><th>#</th><th>付款日</th><th>廠商名稱</th><th>發票號碼</th><th class="num">金額（元）</th><th>收款帳號末 4 碼</th><th>摘要</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="g4-result" class="card hidden"></div>
+
+  <div id="g4-evidence" class="card hidden">
+    <h3 style="margin-top:0">🔍 最後一題：還需要哪些證據才能判斷？</h3>
+    <p>找到異常只是開始。請勾選你認為<b>判斷是否真的重複付款、以及是否為舞弊</b>前需要取得的證據（可複選）：</p>
+    <div class="evi" id="g4-evi"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="g4-evi-check">看看講師建議</button></div>
+    <div id="g4-evi-out" class="hidden"></div>
+  </div>
+</section>
+
+<p class="disclaimer">本教材所有公司、人名、發票號碼、帳號與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
+</main>
+
+<script>
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Game 1 ---------- */
+const G1_TASKS=[
+  {t:'將紙本發票資料輸入會計系統',a:'auto',why:'OCR 與 AI 已能辨識發票欄位並自動入帳，人只需抽查例外。'},
+  {t:'每月銀行存款餘額調節',a:'auto',why:'規則明確的大量比對，系統可自動配對，人處理未配對項目。'},
+  {t:'判斷某筆交易的會計處理（例如租賃該如何認列）',a:'human',why:'需要理解合約實質與準則，並承擔專業判斷責任。'},
+  {t:'從數萬筆交易中篩選異常交易',a:'collab',why:'AI 擅長快速篩出異常，但要由人判斷異常背後的原因。'},
+  {t:'向董事會說明財務狀況並回答質詢',a:'human',why:'需要溝通、說服與建立信任，責任在人。'},
+  {t:'撰寫財報分析報告初稿',a:'collab',why:'AI 可快速產出初稿，但數字與推論需要人逐一驗證。'},
+  {t:'查核人員對管理階層說法保持職業懷疑',a:'human',why:'職業懷疑來自經驗、情境判斷與對人的觀察。'},
+  {t:'費用報銷單的格式與金額上限檢查',a:'auto',why:'規則固定，系統可自動檢查並退回不合格單據。'},
+  {t:'評估一筆可疑付款是否為舞弊',a:'human',why:'需蒐集證據、訪談相關人員，並綜合判斷意圖。'},
+  {t:'預測下一季現金流量',a:'collab',why:'模型可做預測，但假設是否合理需要人對業務的理解。'},
+  {t:'面對倫理兩難（例如主管要求調整數字）',a:'human',why:'倫理判斷與勇氣無法外包給 AI。'},
+  {t:'將會計法規問題整理成重點筆記',a:'collab',why:'AI 能快速整理，但可能引用錯誤或過時法規，需人查證原文。'},
+];
+const BIN_NAME={auto:'AI 可大量自動化',collab:'人機協作',human:'仍需人的專業判斷'};
+let g1i=0,g1ok=0;
+function g1render(){
+  document.querySelectorAll('#g1 .bin .list').forEach(l=>l.innerHTML='');
+  g1i=0;g1ok=0;
+  $('#g1-summary').classList.add('hidden');
+  $('#g1-feedback').classList.add('hidden');
+  document.querySelectorAll('#g1 .choose').forEach(b=>b.disabled=false);
+  g1show();
+}
+function g1show(){
+  $('#g1-progress').textContent=`第 ${Math.min(g1i+1,G1_TASKS.length)} / ${G1_TASKS.length} 張`;
+  $('#g1-score').textContent=`一致：${g1ok}`;
+  $('#g1-task').textContent=g1i<G1_TASKS.length?G1_TASKS[g1i].t:'全部完成！';
+}
+document.querySelectorAll('#g1 .choose').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if(g1i>=G1_TASKS.length)return;
+    const task=G1_TASKS[g1i],pick=b.dataset.bin,right=pick===task.a;
+    if(right)g1ok++;
+    const chip=document.createElement('span');
+    chip.className='chip '+(right?'right':'wrong');
+    chip.textContent=(right?'✓ ':'△ ')+task.t;
+    document.querySelector(`#g1 .bin[data-bin="${pick}"] .list`).appendChild(chip);
+    const fb=$('#g1-feedback');
+    fb.classList.remove('hidden');
+    fb.innerHTML=(right?'✅ 和建議答案一致！':`🤔 建議答案是「${BIN_NAME[task.a]}」。`)+' '+esc(task.why);
+    g1i++;g1show();
+    if(g1i>=G1_TASKS.length){
+      document.querySelectorAll('#g1 .choose').forEach(x=>x.disabled=true);
+      $('#g1-summary').classList.remove('hidden');
+    }
+  });
+});
+$('#g1-restart').addEventListener('click',g1render);
+g1render();
+
+/* ---------- Game 2 ---------- */
+const G2_CLAIMS=[
+  {t:'營業收入由 1 億元成長至 1.2 億元，成長 20%。',wrong:false,why:'正確：(120,000−100,000)÷100,000＝20%，單位千元，所以是 1 億 → 1.2 億。'},
+  {t:'營業收入成長 20%，達到 1.2 億元，相當於 12 億元的規模。',wrong:true,why:'單位誤讀：表上單位是千元，120,000 千元＝1.2 億元，不是 12 億元。'},
+  {t:'毛利率由 40% 上升到 42%，獲利能力改善。',wrong:true,why:'計算錯誤：2026 毛利率＝42,000÷120,000＝35%，2025 為 40%，毛利率其實下降了 5 個百分點。AI 把「毛利金額」誤當成「毛利率」。'},
+  {t:'營業利益兩年皆為 1,200 萬元，持平。',wrong:false,why:'正確：12,000 千元＝1,200 萬元，兩年相同。'},
+  {t:'淨利持平的主要原因是門市數量由 30 家增加至 36 家，展店成本侵蝕獲利。',wrong:true,why:'捏造資訊：附註已說明財報未揭露門市數量，「30 家增至 36 家」是 AI 編造的。'},
+  {t:'存貨由 900 萬元增加至 1,500 萬元，增幅約 67%，需留意是否有滯銷或跌價風險。',wrong:false,why:'正確且合理：(15,000−9,000)÷9,000≈66.7%，存貨增幅遠大於營收增幅，值得追問。用「需留意」而不是下定論，是恰當的說法。'},
+  {t:'流動比率由 1.8 下降至 1.6，代表公司一定會發生財務危機。',wrong:true,why:'過度推論：比率計算正確（36,000÷20,000＝1.8；40,000÷25,000＝1.6），但 1.6 仍高於 1，「一定會發生財務危機」是沒有依據的結論。'},
+];
+let g2flag=new Set(),g2done=false;
+function g2render(){
+  g2flag=new Set();g2done=false;
+  $('#g2-result').textContent='';
+  $('#g2-after').classList.add('hidden');
+  $('#g2-reveal').disabled=false;
+  $('#g2-claims').innerHTML=G2_CLAIMS.map((c,i)=>`<div class="claim" data-i="${i}"><b>${i+1}.</b> ${esc(c.t)}<div class="why">${esc(c.why)}</div></div>`).join('');
+  document.querySelectorAll('#g2-claims .claim').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(g2done)return;
+      const i=+el.dataset.i;
+      if(g2flag.has(i)){g2flag.delete(i);el.classList.remove('flagged')}
+      else{g2flag.add(i);el.classList.add('flagged')}
+    });
+  });
+}
+$('#g2-reveal').addEventListener('click',()=>{
+  g2done=true;$('#g2-reveal').disabled=true;
+  let correct=0;
+  document.querySelectorAll('#g2-claims .claim').forEach(el=>{
+    const i=+el.dataset.i,c=G2_CLAIMS[i];
+    el.classList.remove('flagged');
+    el.classList.add('revealed',c.wrong?'reveal-wrong':'reveal-right');
+    if(g2flag.has(i)===c.wrong)correct++;
+  });
+  const nWrong=G2_CLAIMS.filter(c=>c.wrong).length;
+  const caught=G2_CLAIMS.filter((c,i)=>c.wrong&&g2flag.has(i)).length;
+  $('#g2-result').textContent=`抓到 ${caught} / ${nWrong} 個錯誤；${correct} / ${G2_CLAIMS.length} 句判斷正確`;
+  $('#g2-after').classList.remove('hidden');
+});
+$('#g2-reset').addEventListener('click',g2render);
+g2render();
+
+/* ---------- Game 3 ---------- */
+const G3_STEPS=[
+  ()=>`
+    <p>先把<b>發票清冊</b>和<b>付款紀錄</b>並排比對。廠商：「晨光清潔有限公司」（虛構）。</p>
+    <div class="grid2">
+      <div><h4 style="margin:4px 0">發票清冊</h4>
+      <table><tr><th>發票號碼</th><th>開立日</th><th class="num">金額</th></tr>
+        <tr><td>QX-20431</td><td>3/02</td><td class="num">48,000</td></tr>
+        <tr><td>QX-20517</td><td>4/01</td><td class="num">48,000</td></tr>
+        <tr><td>QX-20602</td><td>5/03</td><td class="num">52,500</td></tr>
+      </table></div>
+      <div><h4 style="margin:4px 0">付款紀錄</h4>
+      <table><tr><th>付款日</th><th>對應發票</th><th class="num">金額</th></tr>
+        <tr><td>3/15</td><td>QX-20431</td><td class="num">48,000</td></tr>
+        <tr><td>4/15</td><td>QX-20517</td><td class="num">48,000</td></tr>
+        <tr class="hl"><td>5/16</td><td>QX-20602</td><td class="num">52,500</td></tr>
+        <tr class="hl"><td>5/29</td><td>QX-2O602</td><td class="num">52,500</td></tr>
+      </table></div>
+    </div>
+    <p><b>你發現了嗎？</b>5 月有兩筆 52,500 元的付款，發票號碼一個是 <code>QX-20602</code>，另一個是 <code>QX-2O602</code>（數字 0 被打成英文字母 O）。系統把它們當成兩張不同發票，所以沒有擋下。</p>
+    <div class="note info">比對技巧：把發票號碼「正規化」（去掉空格、統一大小寫、O 與 0、I 與 1）後再比對，常能找出肉眼與系統都漏掉的重複。</div>`,
+  ()=>`
+    <p>接著檢查<b>交易對象（廠商主檔）</b>。稽核人員發現另一家廠商的資料很眼熟：</p>
+    <table><tr><th>廠商代號</th><th>廠商名稱</th><th>統一編號</th><th>收款帳號</th><th>建檔人</th><th>建檔日</th></tr>
+      <tr><td>V-118</td><td>晨光清潔有限公司</td><td>8xxx2731</td><td>…-3391</td><td>採購 A</td><td>2023/06</td></tr>
+      <tr class="hl2"><td>V-406</td><td>晨光環境清潔工作室</td><td>（空白）</td><td>…-3391</td><td>會計 B</td><td>2026/04</td></tr>
+    </table>
+    <p>V-406 本月也收到一筆 48,000 元款項，摘要為「4 月清潔費」。</p>
+    <p><b>值得注意的訊號：</b></p>
+    <ul>
+      <li>兩家廠商名稱相似，<b>收款帳號相同</b>。</li>
+      <li>新廠商沒有統一編號，而且是近期才建檔。</li>
+      <li>建檔人與付款經辦人可能是同一人（職能未分工）。</li>
+    </ul>
+    <div class="note">這些都只是「紅旗」，還不能下結論。下一步，想想看有哪些合理的解釋？</div>`,
+  ()=>`
+    <p><b>請判斷：</b>以下說法哪些是對的？點選你同意的說法。</p>
+    <div id="g3-q"></div>
+    <div id="g3-q-fb"></div>`,
+  ()=>`
+    <h3 style="margin-top:0">結論：鑑識會計的思考順序</h3>
+    <ol>
+      <li><b>比對：</b>發票、付款紀錄、交易對象三方比對，找出不一致。</li>
+      <li><b>標記異常：</b>重複金額、相似號碼、相同帳號、缺漏資料。</li>
+      <li><b>提出假設：</b>可能是系統錯誤、人為疏失、合理商業安排，或舞弊。</li>
+      <li><b>蒐集證據：</b>取得原始憑證、驗收紀錄、廠商對帳單、核准紀錄、訪談說明。</li>
+      <li><b>下結論：</b>證據足夠才下判斷，並建議改善內部控制。</li>
+    </ol>
+    <div class="note"><b>記住：異常 ≠ 舞弊。</b>舞弊需要證明「故意」；在證據不足前，用詞應是「需要進一步查證的異常」，而不是指控任何人。</div>
+    <p>準備好了嗎？到「④ 限時挑戰」自己試試看！</p>`,
+];
+const G3_Q=[
+  {t:'5 月兩筆 52,500 元的付款，可能只是經辦人重複輸入的疏失。',ok:true,fb:'對。人為疏失是常見原因之一，需要查證。'},
+  {t:'既然帳號相同，就可以確定會計 B 舞弊。',ok:false,fb:'不對。相同帳號可能是廠商改名或分公司共用帳戶，必須查證後才能判斷，不能直接指控。'},
+  {t:'V-406 可能是晨光清潔改組後的新名稱，只是建檔不完整。',ok:true,fb:'對。這是可能的合理解釋，可向廠商索取變更登記文件確認。'},
+  {t:'應先取得原始發票、驗收紀錄與廠商對帳單，再判斷是否重複付款。',ok:true,fb:'對。證據優先，結論在後。'},
+  {t:'只要金額相同，就一定是重複付款。',ok:false,fb:'不對。例如每月固定的清潔費、租金，金額相同是正常的。'},
+];
+let g3s=0;
+function g3render(){
+  $('#g3-body').innerHTML=G3_STEPS[g3s]();
+  document.querySelectorAll('#g3-steps span').forEach((s,i)=>s.classList.toggle('on',i<=g3s));
+  $('#g3-prev').disabled=g3s===0;
+  $('#g3-next').disabled=g3s===G3_STEPS.length-1;
+  if(g3s===2){
+    $('#g3-q').innerHTML=G3_Q.map((q,i)=>`<button class="choice" data-i="${i}">${esc(q.t)}</button>`).join('');
+    document.querySelectorAll('#g3-q .choice').forEach(b=>b.addEventListener('click',()=>{
+      const q=G3_Q[+b.dataset.i];
+      b.classList.remove('sel-ok','sel-bad');
+      b.classList.add(q.ok?'sel-ok':'sel-bad');
+      b.innerHTML=`${esc(q.t)}<br><small>${q.ok?'✅':'⚠️'} ${esc(q.fb)}</small>`;
+    }));
+  }
+}
+$('#g3-prev').addEventListener('click',()=>{if(g3s>0){g3s--;g3render()}});
+$('#g3-next').addEventListener('click',()=>{if(g3s<G3_STEPS.length-1){g3s++;g3render()}});
+g3render();
+
+/* ---------- Game 4 ---------- */
+// dup: true = 建議標記為可能重複；group: 與哪一筆成對
+const G4_ROWS=[
+  {id:1,d:'6/03',v:'大成紙業股份有限公司',inv:'TK-55102',amt:36800,acc:'8812',m:'影印紙進貨',dup:false},
+  {id:2,d:'6/05',v:'安心保全有限公司',inv:'PB-00731',amt:15000,acc:'4407',m:'6 月保全費',dup:false},
+  {id:3,d:'6/08',v:'快捷物流股份有限公司',inv:'WL-90218',amt:12450,acc:'2265',m:'5 月運費',dup:false},
+  {id:4,d:'6/10',v:'大成紙業股份有限公司',inv:'TK-55120',amt:21600,acc:'8812',m:'包裝紙進貨',dup:false},
+  {id:5,d:'6/12',v:'晴天印刷工作室',inv:'RM-30045',amt:8900,acc:'7031',m:'型錄印刷',dup:false},
+  {id:6,d:'6/18',v:'快捷物流股份有限公司',inv:'WL-90218',amt:12450,acc:'2265',m:'運費',dup:true,pair:3,why:'與 #3 廠商、發票號碼、金額完全相同，只隔 10 天，典型的重複付款訊號。'},
+  {id:7,d:'6/20',v:'安心保全有限公司',inv:'PB-00788',amt:15000,acc:'4407',m:'7 月保全費（預付）',dup:false,why:'與 #2 同金額，但發票號碼不同、摘要為不同月份，可能是預付下月費用。屬合理的固定金額，但「為什麼要提前付款」仍可詢問。'},
+  {id:8,d:'6/22',v:'大成紙業(股)公司',inv:'TK 55102',amt:36800,acc:'8812',m:'進貨',dup:true,pair:1,why:'與 #1 名稱寫法不同、發票號碼多了空格，但金額與收款帳號相同，正規化後其實是同一張發票。'},
+  {id:9,d:'6/25',v:'晴天印刷工作室',inv:'RM-30046',amt:8900,acc:'7031',m:'海報印刷',dup:false,why:'與 #5 金額相同且發票號碼相連，看起來很像重複，但摘要內容不同，可能是兩筆真實交易。需要看發票明細才能確定。'},
+  {id:10,d:'6/27',v:'嘉禾辦公設備行',inv:'JH-11873',amt:21600,acc:'5590',m:'碎紙機',dup:false,why:'與 #4 金額相同，但廠商、帳號、品項都不同，只是金額巧合。'},
+];
+const G4_TIME=150;
+let g4pick=new Set(),g4left=G4_TIME,g4timer=null,g4state='idle';
+function fmt(n){return n.toLocaleString('zh-TW')}
+function g4draw(reveal=false){
+  $('#g4-table tbody').innerHTML=G4_ROWS.map(r=>{
+    let cls='';
+    if(reveal)cls=(r.dup||G4_ROWS.some(x=>x.pair===r.id))?'res-dup':'';
+    else if(g4state==='run')cls='sel'+(g4pick.has(r.id)?' pick':'');
+    const mark=reveal?(g4pick.has(r.id)?' ☑':''):(g4pick.has(r.id)?' ☑':'');
+    return `<tr class="${cls}" data-id="${r.id}"><td>${r.id}${mark}</td><td>${r.d}</td><td>${esc(r.v)}</td><td><code>${esc(r.inv)}</code></td><td class="num">${fmt(r.amt)}</td><td>${r.acc}</td><td>${esc(r.m)}</td></tr>`;
+  }).join('');
+  if(g4state==='idle'){
+    $('#g4-table tbody').innerHTML=`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">按「開始挑戰」後顯示付款紀錄</td></tr>`;
+  }
+  if(g4state==='run'){
+    document.querySelectorAll('#g4-table tbody tr').forEach(tr=>tr.addEventListener('click',()=>{
+      const id=+tr.dataset.id;
+      g4pick.has(id)?g4pick.delete(id):g4pick.add(id);
+      g4draw();
+    }));
+  }
+}
+function g4tick(){
+  g4left--;
+  const t=$('#g4-timer');
+  t.textContent=`${Math.floor(g4left/60)}:${String(g4left%60).padStart(2,'0')}`;
+  t.classList.toggle('low',g4left<=30);
+  if(g4left<=0)g4finish(true);
+}
+$('#g4-start').addEventListener('click',()=>{
+  g4pick=new Set();g4left=G4_TIME;g4state='run';
+  $('#g4-timer').textContent='2:30';$('#g4-timer').classList.remove('low');
+  $('#g4-start').classList.add('hidden');$('#g4-submit').classList.remove('hidden');
+  $('#g4-result').classList.add('hidden');$('#g4-evidence').classList.add('hidden');
+  g4draw();
+  clearInterval(g4timer);g4timer=setInterval(g4tick,1000);
+});
+$('#g4-submit').addEventListener('click',()=>g4finish(false));
+function g4finish(timeout){
+  clearInterval(g4timer);g4state='done';
+  $('#g4-submit').classList.add('hidden');
+  $('#g4-start').classList.remove('hidden');$('#g4-start').textContent='再玩一次';
+  g4draw(true);
+  // 一對重複中，選到任一筆即算找到
+  const dupRows=G4_ROWS.filter(r=>r.dup);
+  const found=dupRows.filter(r=>g4pick.has(r.id)||g4pick.has(r.pair)).length;
+  const dupIds=new Set(dupRows.flatMap(r=>[r.id,r.pair]));
+  const falsePos=[...g4pick].filter(id=>!dupIds.has(id));
+  const explain=G4_ROWS.filter(r=>r.why).map(r=>{
+    const tag=r.dup?'<span class="pill" style="background:var(--bad-soft);color:var(--bad)">可能重複</span>':'<span class="pill" style="background:var(--ok-soft);color:var(--ok)">看似可疑，但有合理解釋</span>';
+    return `<li style="margin-bottom:6px">${tag} <b>#${r.id}</b>${r.pair?` vs #${r.pair}`:''}：${esc(r.why)}</li>`;
+  }).join('');
+  $('#g4-result').innerHTML=`
+    <h3 style="margin-top:0">${timeout?'⏰ 時間到！':'📋 結果'}</h3>
+    <p class="score">找到 ${found} / ${dupRows.length} 組可能重複付款${falsePos.length?`；另外標記了 ${falsePos.length} 筆看似可疑的紀錄`:''}</p>
+    <p style="color:var(--muted)">表格中紅色列為建議標記的「可能重複」；☑ 是你的選擇。</p>
+    <ul style="padding-left:18px">${explain}</ul>
+    <div class="note"><b>注意：</b>即使是紅色的兩組，也只是「需要進一步查證的異常」。可能是系統重複匯入、經辦人疏失、廠商重複請款，也可能真的是舞弊。<b>異常不一定代表舞弊。</b></div>`;
+  $('#g4-result').classList.remove('hidden');
+  g4evi();
+  $('#g4-evidence').classList.remove('hidden');
+}
+const G4_EVI=[
+  {t:'原始發票（含明細與開立日期）',k:true},
+  {t:'採購單與驗收單：是否真的收到兩次貨或服務',k:true},
+  {t:'廠商對帳單：廠商是否也記錄收到兩筆款',k:true},
+  {t:'銀行付款回單：錢實際匯到哪個帳戶',k:true},
+  {t:'付款核准與簽核紀錄：誰申請、誰核准',k:true},
+  {t:'廠商主檔變更紀錄：帳號或名稱是否最近被修改',k:true},
+  {t:'詢問經辦人與廠商的說明（訪談紀錄）',k:true},
+  {t:'經辦人的社群媒體貼文',k:false,why:'與交易無直接關聯，且涉及個人隱私，不是適當的查核證據。'},
+  {t:'只看金額相同就夠了，不需要其他證據',k:false,why:'金額相同可能只是巧合或固定費用，不能單獨作為判斷依據。'},
+];
+function g4evi(){
+  $('#g4-evi-out').classList.add('hidden');
+  $('#g4-evi').innerHTML=G4_EVI.map((e,i)=>`<label data-i="${i}"><input type="checkbox"> <span>${esc(e.t)}</span></label>`).join('');
+  document.querySelectorAll('#g4-evi label').forEach(l=>{
+    l.querySelector('input').addEventListener('change',ev=>l.classList.toggle('on',ev.target.checked));
+  });
+}
+$('#g4-evi-check').addEventListener('click',()=>{
+  const items=[...document.querySelectorAll('#g4-evi label')].map(l=>({i:+l.dataset.i,on:l.querySelector('input').checked}));
+  const hit=items.filter(x=>x.on&&G4_EVI[x.i].k).length;
+  const total=G4_EVI.filter(e=>e.k).length;
+  const notes=items.filter(x=>x.on&&!G4_EVI[x.i].k).map(x=>`<li>⚠️ ${esc(G4_EVI[x.i].t)}：${esc(G4_EVI[x.i].why)}</li>`).join('');
+  $('#g4-evi-out').innerHTML=`
+    <p class="score">你選到 ${hit} / ${total} 項建議證據。</p>
+    ${notes?`<ul>${notes}</ul>`:''}
+    <div class="note ok">講師建議：前 7 項都有幫助。<b>原始憑證、驗收紀錄、廠商對帳單與銀行回單</b>能確認「是否真的重複付款」；<b>簽核紀錄、主檔變更紀錄與訪談</b>則有助於判斷是「疏失」還是「故意」。</div>
+    <p><b>小組討論（1 分鐘）：</b>如果你是這家公司的會計主管，你會先調哪一份證據？為什麼？又可以加上哪一項內部控制，避免同樣的情況再發生？</p>`;
+  $('#g4-evi-out').classList.remove('hidden');
+});
+g4draw();
+</script>
+</body>
+</html>
