@@ -32,12 +32,16 @@
   input{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 10px}
   .muted{color:var(--muted);font-size:.88rem}
   .del{border:none;background:none;color:#b42318;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal .box{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%}
+  .hidden{display:none !important}
   @media(max-width:860px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <h1>🏆 銘傳會計顧問公司｜商業偵探排行榜</h1>
+  <button class="btn" id="newsess">開始新場次</button>
   <button class="btn" id="veil">揭曉前三名</button>
 </header>
 <main>
@@ -75,6 +79,16 @@
     </div>
   </aside>
 </main>
+<div class="modal hidden" id="ns-modal"><div class="box">
+  <h3 style="margin-top:0">開始新場次</h3>
+  <p style="margin:0 0 6px">目前的成績會<b>封存</b>到試算表的新工作表（例如「第1場 12/07 14:30」），然後清空排行榜，給下一場使用。</p>
+  <label>講師密碼<input id="ns-pin" type="password" autocomplete="off"></label>
+  <p id="ns-msg" class="muted"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="ns-go">確認封存並開始新場次</button>
+    <button class="btn secondary" id="ns-cancel">取消</button>
+  </div>
+</div></div>
 <script src="config.js?v=4"></script>
 <script src="vendor/qrcode-generator.js"></script>
 <script>
@@ -122,6 +136,26 @@ document.addEventListener('click',e=>{
 $('#veil').addEventListener('click',()=>{
   const v=$('#board').classList.toggle('veil');
   $('#veil').textContent=v?'揭曉前三名':'隱藏成績';
+});
+
+// New session
+function nsClose(){$('#ns-modal').classList.add('hidden');$('#ns-pin').value='';$('#ns-msg').textContent=''}
+$('#newsess').addEventListener('click',()=>{$('#ns-modal').classList.remove('hidden');$('#ns-msg').textContent=ENDPOINT?'':'目前是不連線模式：只會清除這台電腦上手動輸入的成績。';setTimeout(()=>$('#ns-pin').focus(),50)});
+$('#ns-cancel').addEventListener('click',nsClose);
+$('#ns-pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#ns-go').click()});
+$('#ns-go').addEventListener('click',async()=>{
+  const go=$('#ns-go');
+  if(!ENDPOINT){saveM([]);remote=[];refresh();nsClose();return}
+  const pin=$('#ns-pin').value.trim();
+  if(!pin){$('#ns-msg').textContent='請輸入講師密碼。';return}
+  go.disabled=true;$('#ns-msg').textContent='封存中，請稍候（可能需要 10–20 秒）…';
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'newSession',pin})});
+    const d=await r.json();
+    if(d.ok){saveM([]);remote=[];refresh();$('#ns-msg').textContent='';nsClose();$('#status').textContent=`已封存 ${d.count} 筆成績到「${d.archived}」，新場次開始！`;$('#board').classList.add('veil');$('#veil').textContent='揭曉前三名'}
+    else $('#ns-msg').textContent=d.error==='pin'?'密碼錯誤，或 Apps Script 裡的 PIN 尚未設定。':'封存失敗，請再試一次。';
+  }catch(e){$('#ns-msg').textContent='無法連線到 Apps Script。若剛更新程式碼，請確認已用「管理部署作業 → 編輯 → 新版本」重新部署。'}
+  go.disabled=false;
 });
 
 let remote=[],remoteErr='';

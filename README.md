@@ -48,3 +48,9 @@
 - 講師排行榜：`https://chyang123-mcu.github.io/forensic_game/leaderboard.html`
 
 QR Code 會自動指向同一個資料夾的 `index.html`；若遊戲放在別的網址，填在 `config.js` 的 `playUrl`。
+
+## 開始新場次
+
+排行榜右上角的「開始新場次」會把目前的成績封存到試算表的新工作表（例如「第1場 12/07 14:30」），然後清空排行榜。按下後需要輸入講師密碼，密碼設定在 `apps-script/Code.gs` 第 4 行的 `PIN`（請在 Apps Script 編輯器裡修改，不要把真正的密碼推到公開的 repo）。
+
+更新 Apps Script 程式碼後，請用「部署 → 管理部署作業 → ✏️ 編輯 → 版本：新版本 → 部署」重新部署，這樣 `/exec` 網址不會改變。
