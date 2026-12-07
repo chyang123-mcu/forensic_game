@@ -315,7 +315,7 @@
 <p class="disclaimer">「銘傳會計顧問公司」為營隊情境設定；其餘客戶公司、人名、發票號碼、帳號與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
 </main>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 /* ---------- Tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>{
@@ -332,7 +332,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- Player & score ---------- */
 const SKEY='detective-score-v2';
-const ENDPOINT=(window.DETECTIVE_CONFIG&&window.DETECTIVE_CONFIG.endpoint)||'';
+const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbwVkmXTTu4hXQ6TKK6jofFuwAGTeUX3hqePgxJisq_nMIxrXcxS6KSyIxljZ4V1uJUZ/exec'; // 設定檔載入失敗或被快取時的備援；config.js 填 'off' 可改回不連線模式
+const _ep=(window.DETECTIVE_CONFIG&&window.DETECTIVE_CONFIG.endpoint)||DEFAULT_ENDPOINT;const ENDPOINT=_ep==='off'?'':_ep;
 let S={name:'',g4a:null,g4b:null,g4sec:0,submitted:false,sentTo:''};
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
 if(S.submitted&&ENDPOINT&&S.sentTo!==ENDPOINT)S.submitted=false; // 先前以不連線模式送出，改為線上時允許再送一次
