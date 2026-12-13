@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開店吧！小老闆的第一本帳｜銘傳會計顧問公司</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76; --line:#e2ded5;
+    --accent:#1d4e89; --accent-soft:#e6eef8; --ok:#1f7a4d; --ok-soft:#e3f3ea;
+    --warn:#b45309; --warn-soft:#fdf0dc; --bad:#b42318; --bad-soft:#fde8e6;
+    --asset:#1d4e89; --claim:#7a4bb0; --radius:12px;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:var(--accent);color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  .player{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:.95rem}
+  .player b{background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px}
+  .player .total{margin-left:auto;font-weight:700}
+  main{max-width:1120px;margin:0 auto;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+  .btn{border:none;background:var(--accent);color:#fff;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:1rem}
+  .btn.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .btn.big{font-size:1.15rem;padding:12px 26px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;white-space:nowrap;font-size:.82rem;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .muted{color:var(--muted)}
+  .hidden{display:none !important}
+  .note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .disclaimer{font-size:.82rem;color:var(--muted);text-align:center;margin:24px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+  th{background:#faf9f6;font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Layout */
+  .play{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+  .dash{position:sticky;top:12px}
+
+  /* Question card */
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .date{font-weight:700;color:var(--accent)}
+  .story{font-size:1.05rem;margin:4px 0 10px}
+  .q{font-size:1.15rem;font-weight:700;margin:12px 0 8px}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:1rem;color:var(--ink);transition:background .15s,border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:#f7f9fd}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt .k{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);text-align:center;font-weight:700;margin-right:8px;line-height:26px}
+  .timebar{height:8px;background:#ece9e1;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+  .timebar i{display:block;height:100%;background:var(--ok);width:100%;transition:width .2s linear,background .3s}
+  .timebar i.low{background:var(--bad)}
+  .tleft{font-variant-numeric:tabular-nums;font-weight:700}
+  .verdict{font-size:1.15rem;font-weight:700;margin:12px 0 4px}
+  .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+  .why{background:#faf9f6;border-radius:10px;padding:12px 14px;margin:8px 0}
+  .fx{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .fx span{font-size:.88rem;padding:3px 10px;border-radius:999px;background:#f1efe9;font-variant-numeric:tabular-nums}
+  .fx span.a{background:var(--accent-soft);color:var(--asset)}
+  .fx span.c{background:#f1eaf9;color:var(--claim)}
+  .shift td,.shift th{font-size:.95rem}
+  .ai{background:#f1eaf9;border-left:4px solid var(--claim);border-radius:8px;padding:10px 12px;margin:6px 0 4px}
+
+  /* Dashboard */
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .kpi div{background:#faf9f6;border-radius:10px;padding:8px 10px}
+  .kpi small{display:block;color:var(--muted);font-size:.8rem}
+  .kpi b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+  .kpi .neg{color:var(--bad)}
+  .kpi div.alarm{background:var(--bad-soft);outline:2px solid var(--bad)}
+  .kpi div.glow{background:var(--ok-soft);outline:2px solid var(--ok)}
+  .scale svg{width:100%;height:auto;display:block}
+  .scale .beam,.scale .pan{transition:transform .7s cubic-bezier(.3,1.5,.5,1);transform-box:view-box}
+  .scale .beam{transform-origin:160px 38px}
+  .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.86rem}
+  .side h4{margin:0 0 4px;font-size:.9rem;display:flex;justify-content:space-between}
+  .side.a h4{color:var(--asset)} .side.c h4{color:var(--claim)}
+  .acct{display:flex;justify-content:space-between;padding:2px 6px;border-radius:6px;font-variant-numeric:tabular-nums;transition:background .4s}
+  .acct.zero{color:#b5b0a6}
+  .acct.up{background:var(--ok-soft)} .acct.down{background:var(--bad-soft)}
+  .grp{font-size:.76rem;color:var(--muted);margin:6px 0 0 6px}
+  .eq{text-align:center;font-weight:700;margin:8px 0 0;font-size:.95rem}
+  .eq.off{color:var(--bad)}
+
+  /* Intro & End */
+  .hero{text-align:center;padding:26px 18px}
+  .hero .emoji{font-size:3rem;margin:0}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;text-align:left}
+  .rules div{background:#faf9f6;border-radius:10px;padding:10px 12px}
+  .rank{font-size:2.6rem;font-weight:800;color:var(--accent);margin:0}
+  .title{font-size:1.4rem;font-weight:700;margin:4px 0}
+  .stmts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .stmts h3{margin:0 0 6px;font-size:1.05rem}
+  tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+  .take{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .take div{background:var(--accent-soft);border-radius:10px;padding:12px}
+  .take b{display:block;font-size:1.05rem;margin-bottom:4px}
+  .dots{display:flex;gap:4px;flex-wrap:wrap}
+  .dots span{width:22px;height:22px;border-radius:50%;background:#ece9e1;font-size:.72rem;text-align:center;line-height:22px;color:var(--muted)}
+  .dots span.ok{background:var(--ok);color:#fff} .dots span.bad{background:var(--bad);color:#fff} .dots span.cur{outline:2px solid var(--accent)}
+  .modal{position:fixed;inset:0;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal .box{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%}
+  .modal input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0 12px}
+  .bigcode{font-size:1.6rem;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);padding:12px 16px;border-radius:10px;text-align:center;margin:10px 0}
+  @media (max-width:860px){
+    .play{grid-template-columns:1fr}
+    .dash{position:static;order:-1}
+    .rules,.take,.stmts{grid-template-columns:1fr}
+    main{padding:12px}
+    .scale svg{max-height:110px}
+    #listA,#listC{display:none}
+    .kpi b{font-size:1.1rem}
+    .dash .card{padding:12px}
+    .dots span{width:18px;height:18px;line-height:18px;font-size:.65rem}
+    .dots{gap:3px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>☕ 開店吧！小老闆的第一本帳</h1>
+  <p>2027 會計營隊｜銘傳會計顧問公司出題：經營一家手搖飲店的第一個月（店名、人名與數字皆為虛構）</p>
+  <div class="player">老闆：<b id="p-name">未登記</b><button class="btn secondary" id="p-change" style="padding:3px 10px;font-size:.85rem">更改</button><span class="total" id="p-total">本次得分 0 分</span></div>
+</header>
+
+<div class="modal hidden" id="p-modal"><div class="box">
+  <h3 style="margin-top:0">歡迎來當小老闆！</h3>
+  <p style="margin:0 0 4px">請輸入姓名或隊名，成績會用這個名字排名。</p>
+  <input id="p-input" maxlength="20" placeholder="例如：第 3 組 小明">
+  <p class="muted" style="font-size:.85rem">10 題、每題 30 秒，滿分 100 分。可以<b>重複挑戰</b>，排行榜取每個人的最高分。</p>
+  <button class="btn" id="p-ok">準備開店</button>
+</div></div>
+
+<main>
+
+<!-- ============ Intro ============ -->
+<section id="intro">
+  <div class="card hero">
+    <p class="emoji">🧋</p>
+    <h2 style="margin:6px 0">暑假到了，你決定開一家手搖飲店「小銘茶舖」！</h2>
+    <p class="lead muted" style="max-width:680px;margin:0 auto">接下來你會經歷開店第一個月的 <b>10 個關鍵時刻</b>。每一個決定，都會出現在旁邊的<b>帳本天平</b>上。你還會用到 POS 收銀系統、外送平台數據和 <b>AI 記帳助理</b>——但它們不一定都對，要靠你當<b>數位偵探</b>抓出問題。玩完你就會知道：會計不是背公式，而是看懂一家店到底有沒有賺錢、會不會倒。</p>
+    <div class="rules">
+      <div>⏱️ <b>每題 30 秒</b><br><span class="muted">答對 7 分，越快答對加越多（最多 +3）。</span></div>
+      <div>⚖️ <b>看天平</b><br><span class="muted">左邊是店有的東西，右邊是這些東西是誰出的錢。</span></div>
+      <div>🏆 <b>滿分 100</b><br><span class="muted">完成後送出成績，看看你是第幾名的老闆！</span></div>
+    </div>
+    <button class="btn big" id="start">開店！開始挑戰</button>
+    <p class="muted" style="font-size:.85rem;margin-top:12px">完全不需要會計基礎，跟著直覺和提示就能完成，大約 5 分鐘。</p>
+  </div>
+</section>
+
+<!-- ============ Play ============ -->
+<section id="play" class="hidden">
+  <div class="play">
+    <div class="card" id="qcard">
+      <div class="qhead">
+        <span class="pill" id="qno">第 1 / 10 題</span>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="date" id="qdate"></div>
+      <div class="story" id="qstory"></div>
+      <div id="qextra"></div>
+      <div class="q" id="qtext"></div>
+      <div id="timewrap">
+        <div class="timebar"><i id="tbar"></i></div>
+        <div class="muted" style="font-size:.85rem">剩餘 <span class="tleft" id="tleft">30</span> 秒</div>
+      </div>
+      <div id="opts"></div>
+      <div id="result" class="hidden">
+        <div class="verdict" id="verdict"></div>
+        <div class="why" id="why"></div>
+        <div class="fx" id="fx"></div>
+        <div class="row" style="margin-top:10px"><button class="btn big" id="next">下一題 →</button></div>
+      </div>
+    </div>
+
+    <aside class="dash">
+      <div class="card">
+        <div class="kpi">
+          <div id="k-cash"><small>💰 店裡的現金</small><b id="cash">0</b></div>
+          <div id="k-profit"><small>📈 本月利潤</small><b id="profit">0</b></div>
+        </div>
+        <div class="scale">
+          <svg viewBox="0 0 320 150" aria-label="會計天平">
+            <rect x="120" y="136" width="80" height="8" rx="4" fill="#9aa5b1"/>
+            <rect x="156" y="38" width="8" height="100" fill="#9aa5b1"/>
+            <g class="beam" id="beam">
+              <rect x="34" y="34" width="252" height="8" rx="4" fill="#52606d"/>
+            </g>
+            <circle cx="160" cy="38" r="7" fill="#323f4b"/>
+            <g class="pan" id="panL">
+              <line x1="40" y1="38" x2="14" y2="92" stroke="#9aa5b1" stroke-width="2"/>
+              <line x1="40" y1="38" x2="66" y2="92" stroke="#9aa5b1" stroke-width="2"/>
+              <path d="M6 92 H74 Q70 110 40 110 Q10 110 6 92Z" fill="#1d4e89"/>
+              <text x="40" y="128" text-anchor="middle" font-size="12" fill="#1d4e89" font-weight="700">資產</text>
+            </g>
+            <g class="pan" id="panR">
+              <line x1="280" y1="38" x2="254" y2="92" stroke="#9aa5b1" stroke-width="2"/>
+              <line x1="280" y1="38" x2="306" y2="92" stroke="#9aa5b1" stroke-width="2"/>
+              <path d="M246 92 H314 Q310 110 280 110 Q250 110 246 92Z" fill="#7a4bb0"/>
+              <text x="280" y="128" text-anchor="middle" font-size="12" fill="#7a4bb0" font-weight="700">負債＋權益</text>
+            </g>
+          </svg>
+        </div>
+        <div class="sides">
+          <div class="side a"><h4><span>資產</span><span id="sumA">0</span></h4><div id="listA"></div></div>
+          <div class="side c"><h4><span>負債＋權益</span><span id="sumC">0</span></h4><div id="listC"></div></div>
+        </div>
+        <p class="eq" id="eq">資產 ＝ 負債 ＋ 權益 ✅ 平衡</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ End ============ -->
+<section id="end" class="hidden">
+  <div class="card hero">
+    <p class="muted" style="margin:0">小銘茶舖第一個月結束！你的老闆成績</p>
+    <p class="rank" id="e-score">0 分</p>
+    <p class="title" id="e-title"></p>
+    <p class="muted" id="e-detail"></p>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn big" id="s-submit">送出成績</button>
+      <button class="btn secondary big" id="again">🔁 再挑戰一次</button>
+    </div>
+    <p id="s-msg" style="margin:8px 0 0"></p>
+    <div id="s-code" class="hidden">
+      <p style="margin:12px 0 0">請把下面的<b>成績碼</b>連同姓名交給講師：</p>
+      <div class="bigcode" id="s-codeval"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:1.25rem">📑 你剛剛做出了人生第一份財務報表</h2>
+    <p class="muted" style="margin:0 0 12px">這 10 個決定，會計師會整理成下面兩張表。銀行要不要借錢、投資人要不要投資，看的就是它們。</p>
+    <div class="stmts">
+      <div>
+        <h3>損益表（7 月）：這個月賺了多少？</h3>
+        <table id="e-is"></table>
+      </div>
+      <div>
+        <h3>資產負債表（7/31）：店裡有什麼、是誰出的錢？</h3>
+        <table id="e-bs"></table>
+      </div>
+    </div>
+    <div class="note">注意看：<b>利潤 54,000 元</b>，但<b>現金只有 20,000 元</b>。如果只看「有沒有賺」，你就會在月底付不出貨款——這就是會計能救一家店的地方。</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 10px;font-size:1.25rem">🧠 帶走三句話</h2>
+    <div class="take">
+      <div><b>⚖️ 天平永遠平衡</b>每筆交易都會讓兩邊一起變動：資產 ＝ 負債 ＋ 權益。</div>
+      <div><b>💸 賺錢 ≠ 有錢</b>利潤看「賺到了沒」，現金看「收到了沒」。帳面賺錢也可能倒閉。</div>
+      <div><b>🕵️ 當個數位偵探</b>AI 和系統算得快，但會出錯；用數據比對找異常，查證後再下結論（異常 ≠ 舞弊）。</div>
+    </div>
+    <p style="margin:14px 0 0">會計是<b>商業的語言</b>。看得懂它，再加上數據和 AI，你就看得懂每一家公司——不管是巷口的飲料店，還是台積電。</p>
+  </div>
+
+  <details class="card">
+    <summary style="cursor:pointer;font-weight:600">計分規則</summary>
+    <ul>
+      <li>共 10 題，每題限時 30 秒。</li>
+      <li>答對得 7 分；速度加分：10 秒內答對 +3、20 秒內 +2、30 秒內 +1。滿分 100 分。</li>
+      <li>答錯或超時 0 分。同分時，<b>總作答時間較短</b>者排名在前。</li>
+      <li>可以重複挑戰、重複送出，排行榜保留每個名字的<b>最高分</b>。</li>
+    </ul>
+  </details>
+</section>
+
+<p class="disclaimer">「銘傳會計顧問公司」為營隊情境設定；「小銘茶舖」、人名與金額均為虛構，僅供教學使用；如有雷同純屬巧合。</p>
+</main>
+
+<script src="../config.js?v=4"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('zh-TW');
+const sgn=n=>(n>0?'+':'−')+Math.abs(n).toLocaleString('zh-TW');
+
+/* ---------- Backend (shared with 商業偵探) ---------- */
+const GAME='shop';
+const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbwVkmXTTu4hXQ6TKK6jofFuwAGTeUX3hqePgxJisq_nMIxrXcxS6KSyIxljZ4V1uJUZ/exec'; // 設定檔載入失敗時的備援；config.js 填 'off' 可改回不連線模式
+const _ep=(window.DETECTIVE_CONFIG&&window.DETECTIVE_CONFIG.endpoint)||DEFAULT_ENDPOINT;const ENDPOINT=_ep==='off'?'':_ep;
+function chk(str){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let h=7;for(const c of str)h=(h*37+c.codePointAt(0))%923521;let o='';for(let i=0;i<4;i++){o=A[h%31]+o;h=Math.floor(h/31)}return o}
+
+/* ---------- Accounts ---------- */
+const ACCT={
+  cash:{n:'現金',s:'A'}, ar:{n:'應收帳款',s:'A',tip:'客人還沒付的錢'}, inv:{n:'原料存貨',s:'A'}, equip:{n:'設備',s:'A'},
+  loan:{n:'銀行借款',s:'L'}, ap:{n:'應付帳款',s:'L',tip:'還沒付給供應商的錢'},
+  cap:{n:'老闆資本',s:'E'}, re:{n:'本月利潤',s:'E'}
+};
+
+/* ---------- Questions (fictional) ---------- */
+const QS=[
+ {date:'7/1｜準備開店',story:'你用網路銀行，把打工存下的 <b>50,000 元</b>轉進「小銘茶舖」的帳戶。',
+  q:'對「店」來說，這 50,000 元是什麼？',
+  opts:['老闆投入的「資本」：店的權益增加','店的營業收入：開店第一天就賺 5 萬','店欠銀行的負債，要付利息'],
+  why:'會計把「店」和「老闆」當成兩個不同的人。老闆把錢投進店裡，店的現金（資產）增加，同時「老闆對這家店的權利」（權益）也增加。天平兩邊一起變多，所以永遠平衡。這不是賺錢喔！',
+  fx:[['cash',50000],['cap',50000]]},
+ {date:'7/2｜向銀行借錢',story:'錢不夠買設備，你向銀行借了 <b>100,000 元</b>，約定一年後還。',
+  q:'戶頭一下子多了 10 萬元，這個月是不是賺了 10 萬？',
+  opts:['沒有賺：現金多了，但欠銀行的錢（負債）也一樣多','有賺：錢進了戶頭就是賺到','賺了一半：要扣掉一半當利息'],
+  why:'「錢變多」不等於「賺錢」。借來的錢遲早要還，所以記成<b>負債</b>。天平左邊現金 +10 萬，右邊負債 +10 萬，利潤完全沒變。',
+  fx:[['cash',100000],['loan',100000]]},
+ {date:'7/3｜買設備',story:'你花 <b>120,000 元現金</b>，買了封口機、製冰機和冰箱。',
+  extra:'<div class="ai">🤖 <b>AI 記帳助理：</b>「已辨識發票。建議分錄：<b>7 月費用 120,000 元</b>，本月利潤 −120,000。」</div>',
+  q:'🕵️ 數位偵探時間：AI 的建議對嗎？',
+  opts:['不對：設備能用好幾年，是資產；只是現金換成設備，天平不變','對：花出去的錢都是費用','對：AI 算得比人快，不會出錯'],
+  why:'AI 算得快，但不一定懂會計！設備能用好幾年，本身就是有價值的<b>資產</b>。買設備只是資產換了形式：現金 −12 萬、設備 +12 萬，天平動都不動。要是照 AI 記，7 月會「假虧損」12 萬。<b>AI 給建議，人要負責驗證。</b>',
+  fx:[['cash',-120000],['equip',120000]]},
+ {date:'7/5｜進原料',story:'向供應商進了茶葉、珍珠、鮮奶和杯子。你用手機掃描進貨單，系統自動辨識（OCR）出：',
+  extra:'<div class="ai">📄 <b>辨識結果：</b>阿珍原料行｜金額 <b>30,000 元</b>｜付款條件：<b>月底付款</b></div>',
+  q:'錢還沒付，現在要記帳嗎？',
+  opts:['要記：原料存貨 +3 萬，應付帳款（欠供應商的錢）+3 萬','不用記：還沒付錢就等於沒發生','要記：直接當成 7 月的費用 3 萬'],
+  why:'會計看的是「交易有沒有發生」，不是「錢有沒有動」。原料已經進到店裡（資產增加），同時你欠了供應商（負債增加），這叫做<b>賒購</b>。',
+  fx:[['inv',30000],['ap',30000]]},
+ {date:'7 月｜開賣！',story:'你從 POS 收銀系統和外送平台後台匯出 7 月的銷售數據（每杯 50 元）：',
+  extra:'<table class="shift"><tr><th>資料來源</th><th class="num">杯數</th><th class="num">金額</th><th>收款狀態</th></tr><tr><td>門市 POS</td><td class="num">1,200</td><td class="num">60,000</td><td>已收現金</td></tr><tr><td>外送平台</td><td class="num">1,800</td><td class="num">90,000</td><td>8/10 才匯款</td></tr></table>',
+  q:'小銘茶舖 7 月的「營業收入」是多少？',
+  opts:['150,000 元：飲料賣出去就算收入','60,000 元：只算已經收到的現金','90,000 元：只算外送平台的訂單'],
+  why:'收入在「商品賣出、賺到的時候」就要認列，不必等錢入帳（這叫<b>權責發生制</b>）。還沒收到的 90,000 元記成<b>應收帳款</b>，也是一種資產。',
+  fx:[['cash',60000],['ar',90000],['re',150000]],inc:[['營業收入',150000]]},
+ {date:'7/31｜盤點原料',story:'月底用智慧庫存系統掃條碼盤點：當初進貨 30,000 元的原料，還剩 <b>6,000 元</b>沒用完，和系統紀錄一致。',
+  q:'賣出這 3,000 杯飲料，「原料成本」是多少？',
+  opts:['24,000 元：用掉的部分才算成本','30,000 元：進貨多少就算多少','6,000 元：剩下的就是成本'],
+  why:'成本要和它幫忙賺到的收入<b>配對</b>：賣掉 3,000 杯用掉 24,000 元原料，這才是 7 月的成本。剩下的 6,000 元還是存貨（資產），下個月可以繼續用。',
+  fx:[['inv',-24000],['re',-24000]],inc:[['原料成本',-24000]]},
+ {date:'7/31｜付房租和薪水',story:'網路銀行自動扣款：店租 <b>30,000 元</b>、工讀生薪水 <b>40,000 元</b>。',
+  q:'這 70,000 元在帳上是什麼？',
+  opts:['費用：現金減少，本月利潤也減少 7 萬','資產：店面和員工都是店的財產','只影響現金，不影響利潤'],
+  why:'房租和薪水換來的是「這個月」的店面和人力，用完就沒了，所以是<b>費用</b>。費用讓利潤減少，權益也跟著減少：天平左邊現金 −7 萬，右邊權益 −7 萬，依然平衡。',
+  fx:[['cash',-70000],['re',-70000]],inc:[['店租',-30000],['薪資',-40000]]},
+ {date:'7/31｜設備的成本',story:'7/3 買的 120,000 元設備，預計可以用 <b>5 年（60 個月）</b>。',
+  q:'7 月的帳上，設備應該算多少費用？',
+  opts:['2,000 元：把成本平均分攤到能用的每個月','120,000 元：在買的那個月全部算掉','0 元：設備是資產，永遠不算費用'],
+  why:'這叫<b>折舊</b>：12 萬 ÷ 60 個月 ＝ 每月 2,000 元。如果 7 月一次算 12 萬，7 月會看起來大虧、之後 59 個月又看起來特別賺，就看不出店真正的經營成果。',
+  fx:[['equip',-2000],['re',-2000]],inc:[['設備折舊',-2000]]},
+ {date:'7/31｜危機！',story:'供應商老闆娘來收 <b>30,000 元</b>貨款。你打開帳本：本月利潤 <b>+54,000 元</b>，可是現金只剩 <b>20,000 元</b>，付不出來！',
+  q:'明明有賺錢，為什麼會付不出錢？',
+  opts:['利潤 ≠ 現金：有 9 萬營收還沒收到，錢也變成了設備','帳一定算錯了，有賺就一定有錢','一定是工讀生偷拿了錢'],
+  why:'這是會計最重要的一課：<b>「賺錢」和「有錢」是兩回事！</b>很多公司帳面賺錢，卻因為現金週轉不過來而倒閉，叫做<b>「黑字倒閉」</b>。懂會計的你，拿著外送平台的應收帳款明細，和老闆娘協商延到 8/10 平台匯款後再付。危機解除！<br>💡 數位偵探秘訣：如果事先用試算表把每週的現金收入和支出列出來（<b>現金流量預測</b>），一個月前就能看到這個危機。數據不只能記錄過去，還能預測未來。',
+  fx:[],alarm:true},
+ {date:'8/1｜偵探時間',story:'你把 POS 系統記錄的杯數，和收銀機的點鈔金額放在一起比對（每杯 50 元）：',
+  extra:'<table class="shift"><tr><th>班次</th><th>工讀生</th><th class="num">POS 杯數</th><th class="num">點鈔金額</th></tr><tr><td>早班</td><td>小美</td><td class="num">120</td><td class="num">6,000</td></tr><tr><td>午班</td><td>阿明</td><td class="num">180</td><td class="num">7,500</td></tr><tr><td>晚班</td><td>小華</td><td class="num">150</td><td class="num">7,500</td></tr></table>',
+  q:'🕵️ 數位偵探時間：哪一班的數據最需要進一步了解？',
+  opts:['午班：180 杯應收 9,000 元，實收只有 7,500 元','早班：賣出的杯數最少','晚班：收銀金額和午班一樣，很可疑'],
+  why:'用「杯數 × 單價」驗算，午班少了 1,500 元。但<b>異常 ≠ 舞弊</b>！可能是退款、優惠券、找錯錢或漏打單。下一步是調出收銀明細和優惠紀錄查證，在證據足夠前不指控任何人。系統可以幾秒內比對上萬筆資料、標出異常，但找出原因、查證，還是要靠人——這就是<b>數位鑑識會計</b>。',
+  fx:[]}
+];
+const LIMIT=30;
+
+/* ---------- State ---------- */
+const SKEY='shop-score-v1';
+let S={name:'',best:null,last:null,submitted:false,sentTo:''};
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+if(S.submitted&&ENDPOINT&&S.sentTo!==ENDPOINT)S.submitted=false;
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+
+let R=null; // current run
+let bal={}, timer=null, t0=0;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function runScore(){return R?R.res.reduce((s,r)=>s+r.pts,0):0}
+function runSec(){return R?R.res.reduce((s,r)=>s+r.sec,0):0}
+function scoreCode(total,sec){const p=[total,sec].join('.');return p+'.'+chk(GAME+'|'+S.name.trim()+'|'+p)}
+
+function pRender(){
+  $('#p-name').textContent=S.name||'未登記';
+  $('#p-total').textContent=R&&!R.done?`本次得分 ${runScore()} 分`:(S.last?`上次得分 ${S.last.total} 分`:'尚未挑戰');
+}
+function askName(){$('#p-input').value=S.name;$('#p-modal').classList.remove('hidden');setTimeout(()=>$('#p-input').focus(),50)}
+$('#p-ok').addEventListener('click',()=>{
+  const v=$('#p-input').value.trim();if(!v){$('#p-input').focus();return}
+  if(v!==S.name)S.submitted=false;
+  S.name=v;save();$('#p-modal').classList.add('hidden');pRender();
+});
+$('#p-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#p-ok').click()});
+$('#p-change').addEventListener('click',askName);
+
+function show(id){['intro','play','end'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- Dashboard ---------- */
+function sumSide(side){return Object.keys(ACCT).filter(k=>side==='A'?ACCT[k].s==='A':ACCT[k].s!=='A').reduce((s,k)=>s+(bal[k]||0),0)}
+function drawDash(flash={}){
+  const row=k=>{const v=bal[k]||0;const f=flash[k];return `<div class="acct ${v===0?'zero':''} ${f>0?'up':f<0?'down':''}" title="${ACCT[k].tip||''}"><span>${ACCT[k].n}</span><span>${fmt(v)}</span></div>`};
+  $('#listA').innerHTML=['cash','ar','inv','equip'].map(row).join('');
+  $('#listC').innerHTML='<div class="grp">負債（欠別人的）</div>'+['loan','ap'].map(row).join('')+'<div class="grp">權益（老闆的）</div>'+['cap','re'].map(row).join('');
+  const A=sumSide('A'),C=sumSide('C');
+  $('#sumA').textContent=fmt(A);$('#sumC').textContent=fmt(C);
+  $('#cash').textContent=fmt(bal.cash||0);
+  $('#profit').textContent=fmt(bal.re||0);
+  $('#profit').classList.toggle('neg',(bal.re||0)<0);
+  const ang=A>C?-9:A<C?9:0, r=ang*Math.PI/180;
+  $('#beam').style.transform=`rotate(${ang}deg)`;
+  $('#panL').style.transform=`translateY(${(-120*Math.sin(r)).toFixed(1)}px)`;
+  $('#panR').style.transform=`translateY(${(120*Math.sin(r)).toFixed(1)}px)`;
+  const eq=$('#eq');eq.classList.toggle('off',A!==C);
+  eq.textContent=A===C?'資產 ＝ 負債 ＋ 權益 ✅ 平衡':'記帳中…天平暫時不平衡';
+}
+function applyFx(fx){
+  // 先動資產那一邊，讓天平傾斜，再動另一邊讓它回到平衡
+  const left=fx.filter(([k])=>ACCT[k].s==='A'),right=fx.filter(([k])=>ACCT[k].s!=='A');
+  const step=(list)=>{const fl={};list.forEach(([k,v])=>{bal[k]=(bal[k]||0)+v;fl[k]=v});return fl};
+  if(!left.length||!right.length){drawDash(step(fx));return}
+  const f1=step(left);drawDash(f1);
+  setTimeout(()=>{const f2=step(right);drawDash(Object.assign(f1,f2))},900);
+}
+
+/* ---------- Game flow ---------- */
+function start(){
+  if(!S.name){askName();return}
+  R={i:0,res:[],done:false};bal={};S.submitted=false;save();
+  drawDash();show('play');pRender();ask();
+}
+function dots(){
+  $('#dots').innerHTML=QS.map((_,i)=>{const r=R.res[i];return `<span class="${r?(r.ok?'ok':'bad'):''} ${i===R.i?'cur':''}">${i+1}</span>`}).join('');
+}
+function ask(){
+  const q=QS[R.i];
+  $('#qno').textContent=`第 ${R.i+1} / ${QS.length} 題`;
+  $('#qdate').textContent=q.date;$('#qstory').innerHTML=q.story;$('#qextra').innerHTML=q.extra||'';$('#qtext').textContent=q.q;
+  R.order=shuffle(q.opts.map((t,i)=>i));
+  $('#opts').innerHTML=R.order.map((oi,j)=>`<button class="opt" data-o="${oi}"><span class="k">${'ABC'[j]}</span>${esc(q.opts[oi])}</button>`).join('');
+  $('#result').classList.add('hidden');$('#timewrap').classList.remove('hidden');
+  drawDash();$('#k-cash').classList.remove('alarm');$('#k-profit').classList.remove('glow');
+  if(q.alarm){$('#k-cash').classList.add('alarm');$('#k-profit').classList.add('glow')}
+  dots();
+  t0=performance.now();tick();clearInterval(timer);timer=setInterval(tick,200);
+}
+function tick(){
+  const left=Math.max(0,LIMIT-(performance.now()-t0)/1000);
+  $('#tleft').textContent=Math.ceil(left);
+  const b=$('#tbar');b.style.width=(left/LIMIT*100)+'%';b.classList.toggle('low',left<=8);
+  if(left<=0)answer(-1);
+}
+function answer(o){
+  if(R.res[R.i])return;
+  clearInterval(timer);
+  const q=QS[R.i],used=Math.min(LIMIT,(performance.now()-t0)/1000);
+  const ok=o===0, bonus=ok?(used<=10?3:used<=20?2:1):0, pts=ok?7+bonus:0;
+  R.res[R.i]={ok,pts,sec:Math.ceil(used)};
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add('right');else if(v===o)b.classList.add('wrong')});
+  $('#timewrap').classList.add('hidden');
+  const v=$('#verdict');
+  v.className='verdict '+(ok?'ok':'bad');
+  v.textContent=ok?`✅ 答對了！+${pts} 分（7 分＋速度加分 ${bonus}）`:(o<0?'⏰ 時間到！看看正確答案':'❌ 不是這個喔！看看為什麼');
+  $('#why').innerHTML=q.why;
+  $('#fx').innerHTML=q.fx.length?'<span style="background:none;padding-left:0">📒 帳本變化：</span>'+q.fx.map(([k,a])=>`<span class="${ACCT[k].s==='A'?'a':'c'}">${ACCT[k].n} ${sgn(a)}</span>`).join(''):'';
+  $('#next').textContent=R.i===QS.length-1?'看結算 →':'下一題 →';
+  $('#result').classList.remove('hidden');
+  dots();pRender();
+  if(q.fx.length)applyFx(q.fx);
+  setTimeout(()=>$('#result').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.o)});
+$('#next').addEventListener('click',()=>{if(R.i<QS.length-1){R.i++;ask()}else finish()});
+$('#start').addEventListener('click',start);
+$('#again').addEventListener('click',start);
+
+/* ---------- End ---------- */
+function titleOf(t){return t>=90?'🏆 財務長等級的老闆':t>=75?'💼 精明能幹的老闆':t>=55?'📒 認真學習中的老闆':'🌱 新手老闆，再挑戰一次會更好！'}
+function finish(){
+  R.done=true;
+  const total=runScore(),sec=runSec(),right=R.res.filter(r=>r.ok).length;
+  S.last={total,sec};if(!S.best||total>S.best.total||(total===S.best.total&&sec<S.best.sec))S.best={total,sec};
+  S.submitted=false;save();
+  $('#e-score').textContent=total+' 分';
+  $('#e-title').textContent=titleOf(total);
+  $('#e-detail').textContent=`答對 ${right} / ${QS.length} 題・總作答時間 ${Math.floor(sec/60)} 分 ${sec%60} 秒`+(S.best&&S.best.total>total?`・你的最高分 ${S.best.total} 分`:'');
+  // Statements
+  const inc=QS.flatMap(q=>q.inc||[]);const ni=inc.reduce((s,[,v])=>s+v,0);
+  $('#e-is').innerHTML=inc.map(([n,v])=>`<tr><td>${v>0?n:'減：'+n}</td><td class="num">${fmt(v)}</td></tr>`).join('')+`<tr class="tot"><td>本月淨利</td><td class="num">${fmt(ni)}</td></tr>`;
+  const r=(n,v,cls='')=>`<tr class="${cls}"><td>${n}</td><td class="num">${fmt(v)}</td></tr>`;
+  const A=sumSide('A'),L=(bal.loan||0)+(bal.ap||0),E=(bal.cap||0)+(bal.re||0);
+  $('#e-bs').innerHTML='<tr><th colspan="2">資產</th></tr>'+r('現金',bal.cash||0)+r('應收帳款',bal.ar||0)+r('原料存貨',bal.inv||0)+r('設備（扣除折舊）',bal.equip||0)+r('資產合計',A,'tot')+
+    '<tr><th colspan="2">負債</th></tr>'+r('銀行借款',bal.loan||0)+r('應付帳款',bal.ap||0)+
+    '<tr><th colspan="2">權益</th></tr>'+r('老闆資本',bal.cap||0)+r('本月利潤',bal.re||0)+r('負債＋權益合計',L+E,'tot');
+  sRender();show('end');pRender();
+}
+function sRender(){
+  const btn=$('#s-submit');
+  btn.disabled=!S.last||S.submitted;
+  btn.textContent=S.submitted?'已送出':'送出成績';
+  if(!S.submitted)$('#s-msg').textContent='';
+  $('#s-code').classList.toggle('hidden',!(S.submitted&&!ENDPOINT));
+  if(S.submitted&&!ENDPOINT)$('#s-codeval').textContent=scoreCode(S.last.total,S.last.sec);
+}
+$('#s-submit').addEventListener('click',async()=>{
+  if(!S.last||S.submitted)return;
+  if(!S.name){askName();return}
+  if(!ENDPOINT){S.submitted=true;S.sentTo='offline';save();sRender();$('#s-msg').textContent='成績已產生，請把成績碼交給講師。';return}
+  const btn=$('#s-submit');btn.disabled=true;$('#s-msg').textContent='送出中…';
+  const body=JSON.stringify({game:GAME,name:S.name.trim(),total:S.last.total,sec:S.last.sec,code:scoreCode(S.last.total,S.last.sec)});
+  try{
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    S.submitted=true;S.sentTo=ENDPOINT;save();sRender();$('#s-msg').textContent='✅ 成績已送出，請看講師的排行榜！';
+  }catch(e){btn.disabled=false;$('#s-msg').textContent='送出失敗，請檢查網路後再試一次。'}
+});
+
+drawDash();pRender();
+if(!S.name)askName();
+}
+</script>
+</body>
+</html>
