@@ -59,7 +59,7 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <p class="muted">排名依任務④限時挑戰成績（滿分 100）；同分時挑戰用時較短者在前。同一名字只計第一次送出的成績。</p>
+      <p class="muted">排名依任務④限時挑戰成績（滿分 100）；同分時挑戰用時較短者在前。同一名字可重複挑戰，取最高分（同分取用時較短的一次）。</p>
     </div>
   </div>
   <aside>
@@ -118,7 +118,6 @@ $('#m-add').addEventListener('click',()=>{
   if(chk(name+'|'+p.slice(0,2).join('.'))!==p[2]){$('#m-msg').textContent='成績碼與姓名不符，請確認姓名是否與學員輸入的完全相同。';return}
   const n=p.slice(0,2).map(Number);
   const a=loadM();
-  if(a.some(r=>r.name===name)){$('#m-msg').textContent='這個名字已經登記過了。';return}
   a.push({name,total:n[0],sec:n[1],t:Date.now(),manual:true});
   saveM(a);$('#m-name').value='';$('#m-code').value='';$('#m-msg').textContent=`已加入：${name}`;refresh();
 });
@@ -171,7 +170,7 @@ async function fetchRemote(){
 }
 function refresh(){
   const seen=new Set(),all=[];
-  for(const r of [...remote].sort((a,b)=>a.t-b.t).concat(loadM())){if(seen.has(r.name))continue;seen.add(r.name);all.push(r)}
+  const best=new Map();for(const r of remote.concat(loadM())){const b=best.get(r.name);if(!b||r.total>b.total||(r.total===b.total&&r.sec<b.sec))best.set(r.name,r)}all.push(...best.values());
   all.sort((a,b)=>b.total-a.total||a.sec-b.sec);
   for(let i=1;i<=3;i++){const r=all[i-1];$('#n'+i).textContent=r?r.name:'—';$('#s'+i).textContent=r?`${r.total} 分・${fmtSec(r.sec)}`:''}
   $('#rows').innerHTML=all.map((r,i)=>`<tr class="${i<3?'top':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="num"><b>${r.total}</b></td><td class="num">${fmtSec(r.sec)}</td><td>${r.manual?`<button class="del" data-n="${esc(r.name)}" title="刪除">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">還沒有人送出成績</td></tr>';

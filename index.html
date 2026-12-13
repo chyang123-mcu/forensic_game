@@ -113,7 +113,7 @@
   <h3 style="margin-top:0">歡迎加入銘傳會計顧問公司！</h3>
   <p style="margin:0 0 4px">請輸入姓名或隊名，成績會用這個名字排名。</p>
   <input id="p-input" maxlength="20" placeholder="例如：第 3 組 小明">
-  <p class="lockinfo">任務①～③是練習題，不計分；任務④限時挑戰滿分 100 分，<b>只計第一次</b>的成績並列入排名。</p>
+  <p class="lockinfo">任務①～③是練習題，不計分；任務④限時挑戰滿分 100 分，可以<b>重複挑戰</b>，排行榜取每個人的最高分。</p>
   <button class="btn" id="p-ok">開始任務</button>
 </div></div>
 
@@ -291,6 +291,7 @@
     <table id="s-table"></table>
     <div class="row" style="margin-top:14px">
       <button class="btn" id="s-submit">送出成績</button>
+      <button class="btn secondary hidden" id="s-again">🔁 重新挑戰</button>
       <span id="s-msg"></span>
     </div>
     <div id="s-code" class="hidden">
@@ -307,7 +308,7 @@
       <li>　・時間加分：至少找到一組時，剩餘秒數 ÷ 10（最多 15 分）。</li>
       <li>　・證據題：每選對一項 5 分（共 7 項，35 分）；選錯一項扣 5 分。</li>
       <li>　・最低 0 分。同分時，<b>挑戰用時較短</b>者排名在前。</li>
-      <li>只計第一次挑戰的成績，再玩一次只算練習。</li>
+      <li>可以重複挑戰、重複送出，排行榜會保留每個名字的<b>最高分</b>。</li>
     </ul>
   </details>
 </section>
@@ -341,7 +342,7 @@ function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 function g4score(){if(S.g4a===null)return null;return Math.max(0,S.g4a+(S.g4b||0))}
 function total(){return Math.min(100,g4score()||0)}
 function allDone(){return S.g4a!==null&&S.g4b!==null}
-function award(k,v){if(S[k]!==null||S.submitted)return false;S[k]=v;save();pRender();return true}
+function award(k,v){S[k]=v;save();pRender();return true}
 function elapsed(){return S.g4sec||0}
 function chk(str){const A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';let h=7;for(const c of str)h=(h*37+c.codePointAt(0))%923521;let o='';for(let i=0;i<4;i++){o=A[h%31]+o;h=Math.floor(h/31)}return o}
 function scoreCode(){const p=[total(),elapsed()].join('.');return p+'.'+chk(S.name.trim()+'|'+p)}
@@ -358,6 +359,7 @@ function pRender(){
   if(!allDone())$('#s-msg').textContent='完成任務④（含證據題）後才能送出。';
   else if(!S.submitted)$('#s-msg').textContent='';
   if(S.submitted&&!$('#s-msg').textContent)$('#s-msg').textContent='成績已送出，感謝參與！';
+  $('#s-again').classList.toggle('hidden',!S.submitted);
   if(S.submitted&&!ENDPOINT){$('#s-code').classList.remove('hidden');$('#s-codeval').textContent=scoreCode()}
 }
 function askName(){$('#p-input').value=S.name;$('#p-modal').classList.remove('hidden');setTimeout(()=>$('#p-input').focus(),50)}
@@ -366,7 +368,11 @@ $('#p-ok').addEventListener('click',()=>{
   S.name=v;save();$('#p-modal').classList.add('hidden');pRender();
 });
 $('#p-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#p-ok').click()});
-$('#p-change').addEventListener('click',()=>{if(S.submitted){$('#s-msg').textContent='成績已送出，無法更改姓名。';return}askName()});
+$('#p-change').addEventListener('click',askName);
+$('#s-again').addEventListener('click',()=>{
+  document.querySelector('#tabs button[data-tab="g4"]').click();
+  $('#g4-start').click();
+});
 $('#s-submit').addEventListener('click',async()=>{
   if(!allDone()||S.submitted)return;
   if(!ENDPOINT){S.submitted=true;S.sentTo='offline';save();pRender();return}
@@ -609,6 +615,7 @@ function g4tick(){
 }
 $('#g4-start').addEventListener('click',()=>{
   g4pick=new Set();g4left=G4_TIME;g4state='run';
+  S.g4a=null;S.g4b=null;S.g4sec=0;S.submitted=false;S.sentTo='';save();pRender();$('#s-msg').textContent='';$('#s-code').classList.add('hidden');
   $('#g4-timer').textContent='2:30';$('#g4-timer').classList.remove('low');
   $('#g4-start').classList.add('hidden');$('#g4-submit').classList.remove('hidden');
   $('#g4-result').classList.add('hidden');$('#g4-evidence').classList.add('hidden');
@@ -619,7 +626,7 @@ $('#g4-submit').addEventListener('click',()=>g4finish(false));
 function g4finish(timeout){
   clearInterval(g4timer);g4state='done';
   $('#g4-submit').classList.add('hidden');
-  $('#g4-start').classList.remove('hidden');$('#g4-start').textContent='再玩一次';
+  $('#g4-start').classList.remove('hidden');$('#g4-start').textContent='重新挑戰';
   g4draw(true);
   // 一對重複中，選到任一筆即算找到
   const dupRows=G4_ROWS.filter(r=>r.dup);
@@ -628,8 +635,7 @@ function g4finish(timeout){
   const falsePos=[...g4pick].filter(id=>!dupIds.has(id));
   const timeBonus=found>0?Math.min(15,Math.floor(Math.max(0,g4left)/10)):0;
   const pts=found*25-falsePos.length*10+timeBonus;
-  const fresh=S.g4a===null&&!S.submitted;
-  if(fresh)S.g4sec=G4_TIME-Math.max(0,g4left);
+  S.g4sec=G4_TIME-Math.max(0,g4left);
   const got=award('g4a',pts);
   g4eviDone=false;
   const explain=G4_ROWS.filter(r=>r.why).map(r=>{
