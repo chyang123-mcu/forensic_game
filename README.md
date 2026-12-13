@@ -59,4 +59,4 @@ QR Code 會自動指向同一個資料夾的 `index.html`；若遊戲放在別�
 
 ## 另一款小遊戲：☕ 開店吧！小老闆的第一本帳
 
-已搬到獨立的 repo [chyang123-mcu/shop_game](https://github.com/chyang123-mcu/shop_game)（`https://chyang123-mcu.github.io/shop_game/`）。兩款遊戲共用這裡的 `apps-script/Code.gs`：開店挑戰的成績寫進試算表的「開店挑戰」工作表，商業偵探不受影響。
+已搬到獨立的 repo [chyang123-mcu/shop_game](https://github.com/chyang123-mcu/shop_game)（`https://chyang123-mcu.github.io/shop_game/`）。開店挑戰有自己的試算表與 Apps Script，和這裡的成績表完全分開。
